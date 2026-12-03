@@ -132,6 +132,10 @@
 
   function fmt(t) { return isFinite(t) ? Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') : '0:00'; }
 
+  function cleanTitle(filename) {
+    return filename.replace(/\.[^/.]+$/, '').replace(/\s*[\(\[].*?[\)\]]/g, '').trim();
+  }
+
   function buildGrid(items, trackEl, dotsEl, getSelectedIdx, onSelect) {
     trackEl.textContent = '';
     dotsEl.textContent = '';
@@ -188,7 +192,9 @@
       if (!pageOnly) homeApps[menuIdx].action();
     });
     const res = await fetch('tracks.json?v=' + Date.now());
-    tracks = await res.json();
+    const rawTracks = await res.json();
+    tracks = rawTracks.map(item => typeof item === 'string' ? { name: cleanTitle(item), file: item } : item);
+
     const songItems = tracks.map((t, i) => ({ label: t.name, icon: tileIcons[i % tileIcons.length], color: tileColors[i % tileColors.length] }));
     buildGrid(songItems, document.getElementById('songsTrack'), document.getElementById('songsDots'), () => songGridIdx, (idx, pageOnly) => {
       songGridIdx = idx;
