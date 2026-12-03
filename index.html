@@ -31,6 +31,7 @@
   .bg-purple { background: linear-gradient(135deg, #8e2de2, #4a00e0); }
   .bg-red { background: linear-gradient(135deg, #cb2d3e, #ef473a); }
   .bg-gold { background: linear-gradient(135deg, #f7971e, #ffd200); }
+  .bg-dark { background: linear-gradient(135deg, #434343, #000000); }
   .now-playing { width: 100%; background: #fff; padding: 10px; box-sizing: border-box; display: none; flex-direction: column; justify-content: space-between; }
   .np-top { display: flex; gap: 12px; align-items: center; }
   .cd-disc { width: 82px; height: 82px; border-radius: 50%; flex-shrink: 0; position: relative; background: radial-gradient(circle, #fff 0 11%, #bbb 12% 15%, rgba(255,255,255,0.35) 16% 24%, transparent 25%), conic-gradient(from 45deg, #ff5e62, #ffd200, #4cd964, #5ac8fa, #af52de, #ff5e62, #ffd200, #4cd964, #5ac8fa, #ff5e62); box-shadow: 0 4px 10px rgba(0,0,0,0.35), inset 0 0 0 2px rgba(255,255,255,0.6); animation: spinCD 3.5s linear infinite; animation-play-state: paused; }
@@ -50,11 +51,19 @@
   .vol-bar { flex: 1; height: 14px; background: #e0e0e0; border-radius: 7px; overflow: hidden; border: 1px solid #aaa; cursor: pointer; box-shadow: inset 0 1px 3px rgba(0,0,0,0.2); }
   .vol-fill { height: 100%; width: 100%; background: linear-gradient(to bottom, #5ba4fc, #1a68d6); transition: width 0.12s; }
   .vol-hint { font-size: 10px; color: #666; }
-  .wheel { margin-top: 34px; width: 205px; height: 205px; background: #fff; border-radius: 50%; box-shadow: 0 3px 10px rgba(0,0,0,0.18), inset 0 1px 3px rgba(0,0,0,0.1); position: relative; display: flex; justify-content: center; align-items: center; }
-  .wheel-btn { position: absolute; background: none; border: none; color: #888; font-weight: bold; font-size: 13px; cursor: pointer; padding: 12px; }
+  .clock-view { width: 100%; background: #141414; display: none; flex-direction: column; justify-content: center; align-items: center; gap: 8px; color: #fff; }
+  .flip-row { display: flex; align-items: center; gap: 6px; }
+  .flip-card { background: linear-gradient(to bottom, #333 0%, #222 49%, #111 51%, #262626 100%); border: 1px solid #444; border-radius: 8px; width: 78px; height: 74px; display: flex; align-items: center; justify-content: center; font-size: 42px; font-weight: 800; letter-spacing: -1px; position: relative; box-shadow: 0 4px 10px rgba(0,0,0,0.6); }
+  .flip-card::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; background: rgba(0,0,0,0.85); }
+  .flip-ampm { position: absolute; top: 4px; left: 6px; font-size: 9px; font-weight: bold; color: #bbb; }
+  .flip-sec { position: absolute; bottom: 4px; right: 6px; font-size: 10px; font-weight: bold; color: #4cd964; }
+  .clock-date { font-size: 11px; color: #aaa; font-weight: 600; letter-spacing: 0.5px; }
+  .wheel { margin-top: 34px; width: 205px; height: 205px; background: #fff; border-radius: 50%; box-shadow: 0 3px 10px rgba(0,0,0,0.18), inset 0 1px 3px rgba(0,0,0,0.1); position: relative; display: flex; justify-content: center; align-items: center; touch-action: none; cursor: grab; }
+  .wheel:active { cursor: grabbing; }
+  .wheel-btn { position: absolute; background: none; border: none; color: #888; font-weight: bold; font-size: 13px; cursor: pointer; padding: 12px; z-index: 2; }
   .wheel-btn:active { color: #222; }
   .btn-menu { top: 8px; } .btn-prev { left: 8px; font-size: 15px; } .btn-next { right: 8px; font-size: 15px; } .btn-play { bottom: 8px; font-size: 15px; }
-  .center-btn { width: 74px; height: 74px; border-radius: 50%; background: linear-gradient(145deg, #d6d8dc, #f0f1f3); border: 1px solid #bbb; box-shadow: inset 0 2px 4px rgba(0,0,0,0.15); cursor: pointer; }
+  .center-btn { width: 74px; height: 74px; border-radius: 50%; background: linear-gradient(145deg, #d6d8dc, #f0f1f3); border: 1px solid #bbb; box-shadow: inset 0 2px 4px rgba(0,0,0,0.15); cursor: pointer; z-index: 3; }
   .center-btn:active { background: #ccc; }
 </style>
 </head>
@@ -96,22 +105,6 @@
         <div class="vol-big" id="volBig">100%</div>
         <div class="vol-slider-row">
           <span>🔉</span>
-          <div class="vol-bar" id="volBar"><div class="vol-fill" id="volFill"></div></div>
-          <span>🔊</span>
-        </div>
-        <div class="vol-hint">Press ⏮ / ⏭ or tap bar</div>
-      </div>
-    </div>
-  </div>
-  <div class="wheel">
-    <button class="wheel-btn btn-menu" onclick="goBack()">MENU</button>
-    <button class="wheel-btn btn-prev" onclick="prevBtn()">⏮</button>
-    <button class="wheel-btn btn-next" onclick="nextBtn()">⏭</button>
-    <button class="wheel-btn btn-play" onclick="togglePlay()">▶❚❚</button>
-    <button class="center-btn" onclick="selectItem()"></button>
-  </div>
-</div>
-<audio id="radioAudio"></audio>
 <script>
   const audio = document.getElementById('radioAudio');
   const cdDisc = document.getElementById('cdDisc');
@@ -119,23 +112,55 @@
   const songsView = document.getElementById('songsView');
   const npView = document.getElementById('nowPlayingView');
   const volView = document.getElementById('volumeView');
+  const clockView = document.getElementById('clockView');
+  const wheelEl = document.getElementById('clickWheel');
   let currentView = 'menu', menuIdx = 0, songGridIdx = 0, songIdx = 0, tracks = [];
+  let clickCtx = null, didWheelScroll = false;
 
   const homeApps = [
     { label: 'All Songs', icon: '🎵', color: 'bg-blue', action: () => showView('songs') },
     { label: 'Now Playing', icon: '💿', color: 'bg-silver', action: () => showView('np') },
     { label: 'Shuffle Radio', icon: '🔀', color: 'bg-orange', action: () => { if (tracks.length) playTrack(Math.floor(Math.random() * tracks.length)); } },
-    { label: 'Volume', icon: '🔊', color: 'bg-green', action: () => showView('vol') }
+    { label: 'Volume', icon: '🔊', color: 'bg-green', action: () => showView('vol') },
+    { label: 'Clock', icon: '🕒', color: 'bg-dark', action: () => showView('clock') }
   ];
   const tileColors = ['bg-red', 'bg-blue', 'bg-green', 'bg-purple', 'bg-orange', 'bg-gold'];
   const tileIcons = ['🎶', '🎄', '🎵', '❄️', '🎅', '⭐'];
 
-  function fmt(t) { return isFinite(t) ? Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') : '0:00'; }
-
-  function cleanTitle(filename) {
-    return filename.replace(/\.[^/.]+$/, '').replace(/\s*[\(\[].*?[\)\]]/g, '').trim();
+  function playClickSound() {
+    try {
+      if (!clickCtx) clickCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (clickCtx.state === 'suspended') clickCtx.resume();
+      const osc = clickCtx.createOscillator();
+      const gain = clickCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(1100, clickCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(220, clickCtx.currentTime + 0.018);
+      gain.gain.setValueAtTime(0.12, clickCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, clickCtx.currentTime + 0.018);
+      osc.connect(gain);
+      gain.connect(clickCtx.destination);
+      osc.start();
+      osc.stop(clickCtx.currentTime + 0.02);
+    } catch (e) {}
   }
 
+  function fmt(t) { return isFinite(t) ? Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') : '0:00'; }
+  function cleanTitle(filename) { return filename.replace(/\.[^/.]+$/, '').replace(/\s*[\(\[].*?[\)\]]/g, '').trim(); }
+
+  function updateFlipClock() {
+    const now = new Date();
+    let h = now.getHours();
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    document.getElementById('clockAmPm').textContent = ampm;
+    document.getElementById('clockHr').textContent = String(h).padStart(2, '0');
+    document.getElementById('clockMin').textContent = String(now.getMinutes()).padStart(2, '0');
+    document.getElementById('clockSec').textContent = String(now.getSeconds()).padStart(2, '0');
+    document.getElementById('clockDate').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+  }
+  setInterval(updateFlipClock, 1000);
+  updateFlipClock();
   function buildGrid(items, trackEl, dotsEl, getSelectedIdx, onSelect) {
     trackEl.textContent = '';
     dotsEl.textContent = '';
@@ -148,24 +173,21 @@
         const tile = document.createElement('div');
         tile.className = 'nano-tile' + (globalIdx === getSelectedIdx() ? ' selected' : '');
         tile.dataset.idx = globalIdx;
-
         const iconBox = document.createElement('div');
         iconBox.className = 'nano-icon ' + item.color;
         iconBox.textContent = item.icon;
-
         const lbl = document.createElement('div');
         lbl.className = 'nano-label';
         lbl.textContent = item.label;
-
         tile.appendChild(iconBox);
         tile.appendChild(lbl);
-        tile.onclick = () => onSelect(globalIdx, false);
+        tile.onclick = () => { playClickSound(); onSelect(globalIdx, false); };
         page.appendChild(tile);
       });
       trackEl.appendChild(page);
       const dot = document.createElement('div');
       dot.className = 'dot' + (p === Math.floor(getSelectedIdx() / 4) ? ' active' : '');
-      dot.onclick = () => onSelect(p * 4, true);
+      dot.onclick = () => { playClickSound(); onSelect(p * 4, true); };
       dotsEl.appendChild(dot);
     }
     let startX = 0;
@@ -184,7 +206,54 @@
     trackEl.querySelectorAll('.nano-tile').forEach(el => el.classList.toggle('selected', Number(el.dataset.idx) === selectedIdx));
     dotsEl.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === page));
   }
+  function scrollStep(dir) {
+    playClickSound();
+    if (currentView === 'menu') {
+      menuIdx = (menuIdx + dir + homeApps.length) % homeApps.length;
+      updateGridSelection(document.getElementById('menuTrack'), document.getElementById('menuDots'), menuIdx);
+    } else if (currentView === 'songs' && tracks.length) {
+      songGridIdx = (songGridIdx + dir + tracks.length) % tracks.length;
+      updateGridSelection(document.getElementById('songsTrack'), document.getElementById('songsDots'), songGridIdx);
+    } else if (currentView === 'vol') {
+      changeVol(dir * 0.05);
+    } else if (currentView === 'np' && audio.duration) {
+      audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + dir * 5));
+    }
+  }
 
+  (function setupWheelRotation() {
+    let dragging = false, lastAngle = null, accum = 0;
+    const STEP_DEG = 26;
+    function getAngle(clientX, clientY) {
+      const r = wheelEl.getBoundingClientRect();
+      return Math.atan2(clientY - (r.top + r.height / 2), clientX - (r.left + r.width / 2)) * (180 / Math.PI);
+    }
+    function startDrag(x, y, target) {
+      if (target.classList.contains('center-btn')) return;
+      dragging = true; didWheelScroll = false; lastAngle = getAngle(x, y); accum = 0;
+    }
+    function moveDrag(x, y) {
+      if (!dragging) return;
+      const ang = getAngle(x, y);
+      let delta = ang - lastAngle;
+      if (delta > 180) delta -= 360;
+      if (delta < -180) delta += 360;
+      lastAngle = ang; accum += delta;
+      if (Math.abs(accum) >= STEP_DEG) {
+        didWheelScroll = true;
+        const steps = Math.trunc(accum / STEP_DEG);
+        accum -= steps * STEP_DEG;
+        scrollStep(steps > 0 ? 1 : -1);
+      }
+    }
+    function endDrag() { dragging = false; lastAngle = null; }
+    wheelEl.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY, e.target));
+    window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+    window.addEventListener('mouseup', endDrag);
+    wheelEl.addEventListener('touchstart', (e) => startDrag(e.touches[0].clientX, e.touches[0].clientY, e.target), { passive: true });
+    window.addEventListener('touchmove', (e) => { if (dragging) moveDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    window.addEventListener('touchend', endDrag);
+  })();
   async function init() {
     buildGrid(homeApps, document.getElementById('menuTrack'), document.getElementById('menuDots'), () => menuIdx, (idx, pageOnly) => {
       menuIdx = idx;
@@ -194,7 +263,6 @@
     const res = await fetch('tracks.json?v=' + Date.now());
     const rawTracks = await res.json();
     tracks = rawTracks.map(item => typeof item === 'string' ? { name: cleanTitle(item), file: item } : item);
-
     const songItems = tracks.map((t, i) => ({ label: t.name, icon: tileIcons[i % tileIcons.length], color: tileColors[i % tileColors.length] }));
     buildGrid(songItems, document.getElementById('songsTrack'), document.getElementById('songsDots'), () => songGridIdx, (idx, pageOnly) => {
       songGridIdx = idx;
@@ -227,32 +295,34 @@
     songsView.style.display = v === 'songs' ? 'flex' : 'none';
     npView.style.display = v === 'np' ? 'flex' : 'none';
     volView.style.display = v === 'vol' ? 'flex' : 'none';
-    const titles = { menu: 'iPod', songs: 'All Songs', np: 'Now Playing', vol: 'Volume' };
+    clockView.style.display = v === 'clock' ? 'flex' : 'none';
+    const titles = { menu: 'iPod', songs: 'All Songs', np: 'Now Playing', vol: 'Volume', clock: 'Clock' };
     document.getElementById('headerTitle').textContent = titles[v] || 'iPod';
   }
   function goBack() {
+    if (didWheelScroll) return;
+    playClickSound();
     if (currentView === 'np') showView('songs');
-    else if (currentView === 'songs' || currentView === 'vol') showView('menu');
+    else if (currentView !== 'menu') showView('menu');
   }
   function nextBtn() {
-    if (currentView === 'menu') { menuIdx = (menuIdx + 1) % homeApps.length; updateGridSelection(document.getElementById('menuTrack'), document.getElementById('menuDots'), menuIdx); }
-    else if (currentView === 'songs' && tracks.length) { songGridIdx = (songGridIdx + 1) % tracks.length; updateGridSelection(document.getElementById('songsTrack'), document.getElementById('songsDots'), songGridIdx); }
-    else if (currentView === 'np' && tracks.length) playTrack(songIdx + 1);
-    else if (currentView === 'vol') changeVol(0.1);
+    if (didWheelScroll) return;
+    if (currentView === 'np' && tracks.length) { playClickSound(); playTrack(songIdx + 1); }
+    else scrollStep(1);
   }
   function prevBtn() {
-    if (currentView === 'menu') { menuIdx = (menuIdx - 1 + homeApps.length) % homeApps.length; updateGridSelection(document.getElementById('menuTrack'), document.getElementById('menuDots'), menuIdx); }
-    else if (currentView === 'songs' && tracks.length) { songGridIdx = (songGridIdx - 1 + tracks.length) % tracks.length; updateGridSelection(document.getElementById('songsTrack'), document.getElementById('songsDots'), songGridIdx); }
-    else if (currentView === 'np' && tracks.length) playTrack(songIdx - 1);
-    else if (currentView === 'vol') changeVol(-0.1);
+    if (didWheelScroll) return;
+    if (currentView === 'np' && tracks.length) { playClickSound(); playTrack(songIdx - 1); }
+    else scrollStep(-1);
   }
   function selectItem() {
+    playClickSound();
     if (currentView === 'menu') homeApps[menuIdx].action();
     else if (currentView === 'songs' && tracks.length) playTrack(songGridIdx);
     else if (currentView === 'np') togglePlay();
-    else if (currentView === 'vol') goBack();
+    else goBack();
   }
-  function togglePlay() { if (tracks.length) audio.paused ? audio.play() : audio.pause(); }
+  function togglePlay() { if (didWheelScroll) return; playClickSound(); if (tracks.length) audio.paused ? audio.play() : audio.pause(); }
   function setVol(val) {
     audio.volume = Math.max(0, Math.min(1, Math.round(val * 20) / 20));
     const pct = Math.round(audio.volume * 100);
