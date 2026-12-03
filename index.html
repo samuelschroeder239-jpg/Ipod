@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas iPod Radio</title>
+<style>
+  body { background: #1a1a1d url("bg.webp") no-repeat center center fixed; background-size: cover; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; user-select: none; }
+  .ipod { width: 310px; height: 510px; background: linear-gradient(145deg, #f2f3f5, #d4d6da); border-radius: 34px; box-shadow: 0 20px 50px rgba(0,0,0,0.6), inset 0 2px 4px #fff, inset 0 -4px 8px rgba(0,0,0,0.2); padding: 24px 20px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; }
+  .screen { width: 264px; height: 200px; background: #fff; border: 3px solid #222; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; box-shadow: inset 0 2px 6px rgba(0,0,0,0.25); }
+  .topbar { background: linear-gradient(to bottom, #f7f7f7, #dcdcdc); border-bottom: 1px solid #999; height: 22px; padding: 0 8px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: bold; color: #222; flex-shrink: 0; }
+  .battery { width: 20px; height: 10px; border: 1px solid #444; padding: 1px; display: flex; }
+  .battery-fill { background: #4cd964; width: 100%; height: 100%; }
+  .screen-body { flex: 1; display: flex; overflow: hidden; }
+  .menu-view { width: 100%; display: flex; }
+  .menu-list { width: 54%; list-style: none; margin: 0; padding: 0; border-right: 1px solid #ccc; font-size: 13px; font-weight: 600; }
+  .menu-list li { padding: 5px 8px; display: flex; justify-content: space-between; cursor: pointer; }
+  .menu-list li.active { background: linear-gradient(to bottom, #4b91f7, #1c64d1); color: white; }
+  .menu-art { width: 46%; background: radial-gradient(circle at top, #b31217, #2b580c); color: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 8px; font-size: 13px; font-weight: bold; }
+  .songs-view { width: 100%; display: none; flex-direction: column; overflow-y: auto; }
+  .songs-list { list-style: none; margin: 0; padding: 0; font-size: 12px; font-weight: 600; }
+  .songs-list li { padding: 6px 8px; border-bottom: 1px solid #eee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  .songs-list li.active { background: linear-gradient(to bottom, #4b91f7, #1c64d1); color: white; }
+  .now-playing { width: 100%; padding: 10px; box-sizing: border-box; display: none; flex-direction: column; justify-content: space-between; }
+  .np-top { display: flex; gap: 10px; align-items: center; }
+  .np-cover { width: 78px; height: 78px; background: linear-gradient(135deg, #c31432, #240b36); border: 1px solid #888; border-radius: 4px; display: flex; justify-content: center; align-items: center; font-size: 34px; flex-shrink: 0; }
+  .np-info { overflow: hidden; }
+  .np-title { font-size: 14px; font-weight: bold; color: #111; margin-bottom: 4px; word-wrap: break-word; }
+  .np-sub { font-size: 11px; color: #555; }
+  .progress-wrap { margin-top: 8px; }
+  .progress-bar { width: 100%; height: 8px; background: #e0e0e0; border-radius: 4px; overflow: hidden; border: 1px solid #bbb; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(to bottom, #5ba4fc, #1a68d6); }
+  .time-row { display: flex; justify-content: space-between; font-size: 10px; color: #555; margin-top: 3px; }
+  .wheel { margin-top: 34px; width: 205px; height: 205px; background: #fff; border-radius: 50%; box-shadow: 0 3px 10px rgba(0,0,0,0.18), inset 0 1px 3px rgba(0,0,0,0.1); position: relative; display: flex; justify-content: center; align-items: center; }
+  .wheel-btn { position: absolute; background: none; border: none; color: #888; font-weight: bold; font-size: 13px; cursor: pointer; padding: 12px; }
+  .btn-menu { top: 8px; } .btn-prev { left: 8px; font-size: 15px; } .btn-next { right: 8px; font-size: 15px; } .btn-play { bottom: 8px; font-size: 15px; }
+  .center-btn { width: 74px; height: 74px; border-radius: 50%; background: linear-gradient(145deg, #d6d8dc, #f0f1f3); border: 1px solid #bbb; box-shadow: inset 0 2px 4px rgba(0,0,0,0.15); cursor: pointer; }
+</style>
+</head>
+<body>
+
+</div>
+<div class="ipod">
+  <div class="screen">
+    <div class="topbar"><span id="headerTitle">iPod</span><span id="playIcon">❚❚</span><div style="display:flex;align-items:center;gap:4px;"><span id="batPct" style="font-size:10px;"></span><div class="battery"><div class="battery-fill" id="batFill"></div></div></div></div>
+    <div class="screen-body">
+      <div class="menu-view" id="menuView">
+        <ul class="menu-list" id="menuList">
+          <li class="active" data-action="songs">All Songs <span>&gt;</span></li>
+          <li data-action="shuffle">Shuffle Radio <span>&gt;</span></li>
+          <li data-action="volup">Volume Up <span>+</span></li>
+          <li data-action="voldown">Volume Down <span>-</span></li>
+          <li data-action="np">Now Playing <span>&gt;</span></li>
+        </ul>
+        <div class="menu-art">🎄<br>CHRISTMAS<br>FM RADIO</div>
+      </div>
+      <div class="songs-view" id="songsView"><ul class="songs-list" id="songsList"></ul></div>
+      <div class="now-playing" id="nowPlayingView">
+        <div class="np-top">
+          <div class="np-cover">🎅</div>
+          <div class="np-info"><div class="np-title" id="songTitle">Loading...</div><div class="np-sub" id="trackNum">Track 1</div><div class="np-sub" id="volText">Volume: 100%</div></div>
+        </div>
+        <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div><div class="time-row"><span id="elapsed">0:00</span><span id="duration">0:00</span></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="wheel">
+    <button class="wheel-btn btn-menu" onclick="goBack()">MENU</button>
+    <button class="wheel-btn btn-prev" onclick="prevBtn()">⏮</button>
+    <button class="wheel-btn btn-next" onclick="nextBtn()">⏭</button>
+    <button class="wheel-btn btn-play" onclick="togglePlay()">▶❚❚</button>
+    <button class="center-btn" onclick="selectItem()"></button>
+  </div>
+</div>
+<audio id="radioAudio"></audio>
+<script>
+  const audio = document.getElementById('radioAudio');
+  const menuView = document.getElementById('menuView');
+  const songsView = document.getElementById('songsView');
+  const npView = document.getElementById('nowPlayingView');
+  const menuItems = Array.from(document.querySelectorAll('#menuList li'));
+  let currentView = 'menu', menuIdx = 0, songIdx = 0, tracks = [], songEls = [];
+  function fmt(t) { return isFinite(t) ? Math.floor(t/60) + ':' + String(Math.floor(t%60)).padStart(2,'0') : '0:00'; }
+  async function init() {
+    const res = await fetch('tracks.json?v=' + Date.now());
+    tracks = await res.json();
+    const ul = document.getElementById('songsList');
+    tracks.forEach((t, i) => {
+      const li = document.createElement('li');
+      li.textContent = (i + 1) + '. ' + t.name;
+      li.onclick = () => playTrack(i);
+      ul.appendChild(li);
+    });
+    songEls = Array.from(ul.querySelectorAll('li'));
+    if (tracks.length) loadTrack(0, false);
+  }
+  function loadTrack(i, autoPlay) {
+    songIdx = (i + tracks.length) % tracks.length;
+    audio.src = encodeURI(tracks[songIdx].file);
+    document.getElementById('songTitle').textContent = tracks[songIdx].name;
+    document.getElementById('trackNum').textContent = (songIdx + 1) + ' of ' + tracks.length;
+    songEls.forEach((el, idx) => {
+      el.classList.toggle('active', idx === songIdx);
+      if (idx === songIdx) el.scrollIntoView({ block: 'nearest' });
+    });
+    if (autoPlay) { audio.play(); document.getElementById('playIcon').textContent = '▶'; showView('np'); }
+  }
+  function playTrack(i) { loadTrack(i, true); }
+  function showView(v) {
+    currentView = v;
+    menuView.style.display = v === 'menu' ? 'flex' : 'none';
+    songsView.style.display = v === 'songs' ? 'flex' : 'none';
+    npView.style.display = v === 'np' ? 'flex' : 'none';
+    document.getElementById('headerTitle').textContent = v === 'menu' ? 'iPod' : (v === 'songs' ? 'All Songs (' + tracks.length + ')' : 'Now Playing');
+  }
+  function prevBtn() {
+    if (currentView === 'menu') { menuIdx = (menuIdx - 1 + menuItems.length) % menuItems.length; menuItems.forEach((el, i) => el.classList.toggle('active', i === menuIdx)); }
+    else if (currentView === 'songs') { songIdx = (songIdx - 1 + tracks.length) % tracks.length; songEls.forEach((el, i) => el.classList.toggle('active', i === songIdx)); }
+    else playTrack(songIdx - 1);
+  }
+  function nextBtn() {
+    if (currentView === 'menu') { menuIdx = (menuIdx + 1) % menuItems.length; menuItems.forEach((el, i) => el.classList.toggle('active', i === menuIdx)); }
+    else if (currentView === 'songs') { songIdx = (songIdx + 1) % tracks.length; songEls.forEach((el, i) => el.classList.toggle('active', i === songIdx)); }
+    else playTrack(songIdx + 1);
+  }
+  function goBack() { showView(currentView !== 'menu' ? 'menu' : 'np'); }
+  function selectItem() {
+    if (currentView === 'menu') {
+      const a = menuItems[menuIdx].dataset.action;
+      if (a === 'songs') showView('songs');
+      else if (a === 'shuffle') playTrack(Math.floor(Math.random() * tracks.length));
+      else if (a === 'np') { showView('np'); if (audio.paused) togglePlay(); }
+      else if (a === 'volup') { audio.volume = Math.min(1, audio.volume + 0.1); document.getElementById('volText').textContent = 'Volume: ' + Math.round(audio.volume * 100) + '%'; }
+      else if (a === 'voldown') { audio.volume = Math.max(0, audio.volume - 0.1); document.getElementById('volText').textContent = 'Volume: ' + Math.round(audio.volume * 100) + '%'; }
+    } else if (currentView === 'songs') playTrack(songIdx);
+  }
+  function togglePlay() {
+    if (audio.paused) { audio.play(); document.getElementById('playIcon').textContent = '▶'; showView('np'); }
+    else { audio.pause(); document.getElementById('playIcon').textContent = '❚❚'; }
+  }
+  audio.addEventListener('ended', () => playTrack(Math.floor(Math.random() * tracks.length)));
+  audio.addEventListener('timeupdate', () => {
+    document.getElementById('elapsed').textContent = fmt(audio.currentTime);
+    document.getElementById('duration').textContent = fmt(audio.duration);
+    if (audio.duration) document.getElementById('progressFill').style.width = (audio.currentTime / audio.duration * 100) + '%';
+  });
+  if (navigator.getBattery) {
+    navigator.getBattery().then(b => {
+      function u() {
+        const p = Math.round(b.level * 100);
+        document.getElementById('batFill').style.width = p + '%';
+        document.getElementById('batPct').textContent = (b.charging ? '⚡' : '') + p + '%';
+      }
+      u(); b.addEventListener('levelchange', u); b.addEventListener('chargingchange', u);
+    });
+  }
+  init();
+  </script>
+</body>
+</html>
