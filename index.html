@@ -12,12 +12,10 @@
   .battery { width: 20px; height: 10px; border: 1px solid #444; padding: 1px; display: flex; }
   .battery-fill { background: #4cd964; width: 100%; height: 100%; }
   .screen-body { flex: 1; display: flex; overflow: hidden; position: relative; }
-
-  /* iPod Nano 2x2 Paged Grid (Used for both Home Menu and All Songs) */
   .nano-view { width: 100%; height: 100%; background: radial-gradient(circle at top, #2c5364, #203a43, #0f2027); display: flex; flex-direction: column; justify-content: space-between; position: relative; }
   .pages-track { display: flex; flex: 1; transition: transform 0.28s cubic-bezier(0.25, 0.8, 0.25, 1); width: 100%; }
   .nano-page { min-width: 100%; box-sizing: border-box; padding: 8px 14px 2px; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: 8px 14px; }
-  .nano-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; border-radius: 10px; padding: 2px; transition: transform 0.1s; }
+  .nano-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; border-radius: 10px; padding: 2px; }
   .nano-tile:active { transform: scale(0.94); }
   .nano-icon { width: 52px; height: 52px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #fff; position: relative; overflow: hidden; box-shadow: 0 3px 6px rgba(0,0,0,0.45), inset 0 1px 1px rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.25); }
   .nano-icon::after { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 48%; background: linear-gradient(to bottom, rgba(255,255,255,0.45), rgba(255,255,255,0.08)); border-radius: 12px 12px 50% 50% / 12px 12px 16% 16%; pointer-events: none; }
@@ -26,8 +24,6 @@
   .page-dots { height: 14px; display: flex; justify-content: center; align-items: center; gap: 5px; flex-shrink: 0; }
   .dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,0.35); cursor: pointer; }
   .dot.active { background: #fff; transform: scale(1.2); }
-
-  /* Tile Color Gradients */
   .bg-blue { background: linear-gradient(135deg, #36d1dc, #5b86e5); }
   .bg-orange { background: linear-gradient(135deg, #ff9966, #ff5e62); }
   .bg-silver { background: linear-gradient(135deg, #bdc3c7, #2c3e50); }
@@ -35,28 +31,12 @@
   .bg-purple { background: linear-gradient(135deg, #8e2de2, #4a00e0); }
   .bg-red { background: linear-gradient(135deg, #cb2d3e, #ef473a); }
   .bg-gold { background: linear-gradient(135deg, #f7971e, #ffd200); }
-
-  /* Now Playing + Spinning CD */
   .now-playing { width: 100%; background: #fff; padding: 10px; box-sizing: border-box; display: none; flex-direction: column; justify-content: space-between; }
   .np-top { display: flex; gap: 12px; align-items: center; }
-  .cd-disc {
-    width: 82px; height: 82px; border-radius: 50%; flex-shrink: 0; position: relative;
-    background:
-      radial-gradient(circle, #fff 0 11%, #bbb 12% 15%, rgba(255,255,255,0.35) 16% 24%, transparent 25%),
-      conic-gradient(from 45deg, #ff5e62, #ffd200, #4cd964, #5ac8fa, #af52de, #ff5e62, #ffd200, #4cd964, #5ac8fa, #ff5e62);
-    box-shadow: 0 4px 10px rgba(0,0,0,0.35), inset 0 0 0 2px rgba(255,255,255,0.6);
-    animation: spinCD 3.5s linear infinite;
-    animation-play-state: paused;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .cd-disc::after {
-    content: ""; position: absolute; inset: 0; border-radius: 50%;
-    background: linear-gradient(125deg, rgba(255,255,255,0.55) 0%, transparent 45%, rgba(255,255,255,0.3) 100%);
-    pointer-events: none;
-  }
+  .cd-disc { width: 82px; height: 82px; border-radius: 50%; flex-shrink: 0; position: relative; background: radial-gradient(circle, #fff 0 11%, #bbb 12% 15%, rgba(255,255,255,0.35) 16% 24%, transparent 25%), conic-gradient(from 45deg, #ff5e62, #ffd200, #4cd964, #5ac8fa, #af52de, #ff5e62, #ffd200, #4cd964, #5ac8fa, #ff5e62); box-shadow: 0 4px 10px rgba(0,0,0,0.35), inset 0 0 0 2px rgba(255,255,255,0.6); animation: spinCD 3.5s linear infinite; animation-play-state: paused; }
+  .cd-disc::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(125deg, rgba(255,255,255,0.55) 0%, transparent 45%, rgba(255,255,255,0.3) 100%); pointer-events: none; }
   .cd-disc.spinning { animation-play-state: running; }
   @keyframes spinCD { 100% { transform: rotate(360deg); } }
-
   .np-info { overflow: hidden; flex: 1; }
   .np-title { font-size: 13px; font-weight: bold; color: #111; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .np-sub { font-size: 11px; color: #555; }
@@ -64,8 +44,6 @@
   .progress-bar { width: 100%; height: 8px; background: #e0e0e0; border-radius: 4px; overflow: hidden; border: 1px solid #bbb; cursor: pointer; }
   .progress-fill { height: 100%; width: 0%; background: linear-gradient(to bottom, #5ba4fc, #1a68d6); }
   .time-row { display: flex; justify-content: space-between; font-size: 10px; color: #555; margin-top: 3px; }
-
-  /* Click Wheel */
   .wheel { margin-top: 34px; width: 205px; height: 205px; background: #fff; border-radius: 50%; box-shadow: 0 3px 10px rgba(0,0,0,0.18), inset 0 1px 3px rgba(0,0,0,0.1); position: relative; display: flex; justify-content: center; align-items: center; }
   .wheel-btn { position: absolute; background: none; border: none; color: #888; font-weight: bold; font-size: 13px; cursor: pointer; padding: 12px; }
   .wheel-btn:active { color: #222; }
@@ -75,7 +53,6 @@
 </style>
 </head>
 <body>
-
 <div class="ipod">
   <div class="screen">
     <div class="topbar">
@@ -86,21 +63,15 @@
         <div class="battery"><div class="battery-fill" id="batFill"></div></div>
       </div>
     </div>
-
     <div class="screen-body">
-      <!-- Home Menu 2x2 Grid -->
       <div class="nano-view" id="menuView">
         <div class="pages-track" id="menuTrack"></div>
         <div class="page-dots" id="menuDots"></div>
       </div>
-
-      <!-- All Songs 2x2 Grid -->
       <div class="nano-view" id="songsView" style="display:none;">
         <div class="pages-track" id="songsTrack"></div>
         <div class="page-dots" id="songsDots"></div>
       </div>
-
-      <!-- Now Playing with Spinning CD -->
       <div class="now-playing" id="nowPlayingView">
         <div class="np-top">
           <div class="cd-disc" id="cdDisc"></div>
@@ -117,7 +88,6 @@
       </div>
     </div>
   </div>
-
   <div class="wheel">
     <button class="wheel-btn btn-menu" onclick="goBack()">MENU</button>
     <button class="wheel-btn btn-prev" onclick="prevBtn()">⏮</button>
@@ -126,21 +96,14 @@
     <button class="center-btn" onclick="selectItem()"></button>
   </div>
 </div>
-
 <audio id="radioAudio"></audio>
-
 <script>
   const audio = document.getElementById('radioAudio');
   const cdDisc = document.getElementById('cdDisc');
   const menuView = document.getElementById('menuView');
   const songsView = document.getElementById('songsView');
   const npView = document.getElementById('nowPlayingView');
-
-  let currentView = 'menu';
-  let menuIdx = 0;
-  let songGridIdx = 0;
-  let songIdx = 0;
-  let tracks = [];
+  let currentView = 'menu', menuIdx = 0, songGridIdx = 0, songIdx = 0, tracks = [];
 
   const homeApps = [
     { label: 'All Songs', icon: '🎵', color: 'bg-blue', action: () => showView('songs') },
@@ -149,11 +112,136 @@
     { label: 'Volume Up', icon: '🔊', color: 'bg-green', action: () => changeVol(0.1) },
     { label: 'Volume Down', icon: '🔉', color: 'bg-purple', action: () => changeVol(-0.1) }
   ];
-
   const tileColors = ['bg-red', 'bg-blue', 'bg-green', 'bg-purple', 'bg-orange', 'bg-gold'];
   const tileIcons = ['🎶', '🎄', '🎵', '❄️', '🎅', '⭐'];
 
-  function fmt(t) {
-    return isFinite(t) ? Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') : '0:00';
+  function fmt(t) { return isFinite(t) ? Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') : '0:00'; }
+
+  function buildGrid(items, trackEl, dotsEl, getSelectedIdx, onSelect) {
+    trackEl.textContent = '';
+    dotsEl.textContent = '';
+    const pageCount = Math.ceil(items.length / 4);
+    for (let p = 0; p < pageCount; p++) {
+      const page = document.createElement('div');
+      page.className = 'nano-page';
+      items.slice(p * 4, p * 4 + 4).forEach((item, offset) => {
+        const globalIdx = p * 4 + offset;
+        const tile = document.createElement('div');
+        tile.className = 'nano-tile' + (globalIdx === getSelectedIdx() ? ' selected' : '');
+        tile.dataset.idx = globalIdx;
+
+        const iconBox = document.createElement('div');
+        iconBox.className = 'nano-icon ' + item.color;
+        iconBox.textContent = item.icon;
+
+        const lbl = document.createElement('div');
+        lbl.className = 'nano-label';
+        lbl.textContent = item.label;
+
+        tile.appendChild(iconBox);
+        tile.appendChild(lbl);
+        tile.onclick = () => onSelect(globalIdx, false);
+        page.appendChild(tile);
+      });
+      trackEl.appendChild(page);
+      const dot = document.createElement('div');
+      dot.className = 'dot' + (p === Math.floor(getSelectedIdx() / 4) ? ' active' : '');
+      dot.onclick = () => onSelect(p * 4, true);
+      dotsEl.appendChild(dot);
+    }
+    let startX = 0;
+    trackEl.ontouchstart = (e) => { startX = e.touches[0].clientX; };
+    trackEl.ontouchend = (e) => {
+      const diff = startX - e.changedTouches[0].clientX;
+      const cur = Math.floor(getSelectedIdx() / 4);
+      if (diff > 30 && cur < pageCount - 1) onSelect((cur + 1) * 4, true);
+      if (diff < -30 && cur > 0) onSelect((cur - 1) * 4, true);
+    };
   }
 
+  function updateGridSelection(trackEl, dotsEl, selectedIdx) {
+    const page = Math.floor(selectedIdx / 4);
+    trackEl.style.transform = 'translateX(-' + (page * 100) + '%)';
+    trackEl.querySelectorAll('.nano-tile').forEach(el => el.classList.toggle('selected', Number(el.dataset.idx) === selectedIdx));
+    dotsEl.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === page));
+  }
+
+  async function init() {
+    buildGrid(homeApps, document.getElementById('menuTrack'), document.getElementById('menuDots'), () => menuIdx, (idx, pageOnly) => {
+      menuIdx = idx;
+      updateGridSelection(document.getElementById('menuTrack'), document.getElementById('menuDots'), menuIdx);
+      if (!pageOnly) homeApps[menuIdx].action();
+    });
+    const res = await fetch('tracks.json?v=' + Date.now());
+    tracks = await res.json();
+    const songItems = tracks.map((t, i) => ({ label: t.name, icon: tileIcons[i % tileIcons.length], color: tileColors[i % tileColors.length] }));
+    buildGrid(songItems, document.getElementById('songsTrack'), document.getElementById('songsDots'), () => songGridIdx, (idx, pageOnly) => {
+      songGridIdx = idx;
+      updateGridSelection(document.getElementById('songsTrack'), document.getElementById('songsDots'), songGridIdx);
+      if (!pageOnly) playTrack(songGridIdx);
+    });
+    if (tracks.length) loadTrack(0, false);
+    if (navigator.getBattery) {
+      navigator.getBattery().then(b => {
+        const setBat = () => { const p = Math.round(b.level * 100); document.getElementById('batPct').textContent = p + '%'; document.getElementById('batFill').style.width = p + '%'; };
+        setBat(); b.addEventListener('levelchange', setBat);
+      });
+    }
+  }
+
+  function loadTrack(i, autoPlay) {
+    songIdx = (i + tracks.length) % tracks.length;
+    songGridIdx = songIdx;
+    audio.src = encodeURI(tracks[songIdx].file);
+    document.getElementById('songTitle').textContent = tracks[songIdx].name;
+    document.getElementById('trackNum').textContent = (songIdx + 1) + ' of ' + tracks.length;
+    updateGridSelection(document.getElementById('songsTrack'), document.getElementById('songsDots'), songGridIdx);
+    if (autoPlay) { audio.play(); showView('np'); }
+  }
+
+  function playTrack(i) { loadTrack(i, true); }
+  function showView(v) {
+    currentView = v;
+    menuView.style.display = v === 'menu' ? 'flex' : 'none';
+    songsView.style.display = v === 'songs' ? 'flex' : 'none';
+    npView.style.display = v === 'np' ? 'flex' : 'none';
+    document.getElementById('headerTitle').textContent = v === 'menu' ? 'iPod' : (v === 'songs' ? 'All Songs' : 'Now Playing');
+  }
+  function goBack() { if (currentView === 'np') showView('songs'); else if (currentView === 'songs') showView('menu'); }
+  function nextBtn() {
+    if (currentView === 'menu') { menuIdx = (menuIdx + 1) % homeApps.length; updateGridSelection(document.getElementById('menuTrack'), document.getElementById('menuDots'), menuIdx); }
+    else if (currentView === 'songs' && tracks.length) { songGridIdx = (songGridIdx + 1) % tracks.length; updateGridSelection(document.getElementById('songsTrack'), document.getElementById('songsDots'), songGridIdx); }
+    else if (currentView === 'np' && tracks.length) playTrack(songIdx + 1);
+  }
+  function prevBtn() {
+    if (currentView === 'menu') { menuIdx = (menuIdx - 1 + homeApps.length) % homeApps.length; updateGridSelection(document.getElementById('menuTrack'), document.getElementById('menuDots'), menuIdx); }
+    else if (currentView === 'songs' && tracks.length) { songGridIdx = (songGridIdx - 1 + tracks.length) % tracks.length; updateGridSelection(document.getElementById('songsTrack'), document.getElementById('songsDots'), songGridIdx); }
+    else if (currentView === 'np' && tracks.length) playTrack(songIdx - 1);
+  }
+  function selectItem() {
+    if (currentView === 'menu') homeApps[menuIdx].action();
+    else if (currentView === 'songs' && tracks.length) playTrack(songGridIdx);
+    else if (currentView === 'np') togglePlay();
+  }
+  function togglePlay() { if (tracks.length) audio.paused ? audio.play() : audio.pause(); }
+  function changeVol(delta) {
+    audio.volume = Math.max(0, Math.min(1, Math.round((audio.volume + delta) * 10) / 10));
+    document.getElementById('volText').textContent = 'Volume: ' + Math.round(audio.volume * 100) + '%';
+  }
+  audio.addEventListener('play', () => { cdDisc.classList.add('spinning'); document.getElementById('playIcon').textContent = '▶'; });
+  audio.addEventListener('pause', () => { cdDisc.classList.remove('spinning'); document.getElementById('playIcon').textContent = '❚❚'; });
+  audio.addEventListener('ended', () => playTrack(songIdx + 1));
+  audio.addEventListener('timeupdate', () => {
+    document.getElementById('elapsed').textContent = fmt(audio.currentTime);
+    document.getElementById('duration').textContent = fmt(audio.duration);
+    document.getElementById('progressFill').style.width = (audio.duration ? (audio.currentTime / audio.duration) * 100 : 0) + '%';
+  });
+  document.getElementById('progressBar').onclick = (e) => {
+    if (!audio.duration) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    audio.currentTime = ((e.clientX - rect.left) / rect.width) * audio.duration;
+  };
+  init();
+</script>
+</body>
+</html>
