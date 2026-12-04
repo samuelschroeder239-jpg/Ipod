@@ -6,8 +6,7 @@
 <title>Christmas iPod Radio</title>
 <style>
   body { background: #1a1a1d url("bg.webp") no-repeat center center fixed; background-size: cover; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; user-select: none; }
-  .ipod { transform: scale(1.25); width: 310px; height: 510px;
- background: linear-gradient(145deg, #f2f3f5, #d4d6da); border-radius: 34px; box-shadow: 0 20px 50px rgba(0,0,0,0.6), inset 0 2px 4px #fff, inset 0 -4px 8px rgba(0,0,0,0.2); padding: 24px 20px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; }
+  .ipod { transform: scale(1.25); width: 310px; height: 510px; background: linear-gradient(145deg, #f2f3f5, #d4d6da); border-radius: 34px; box-shadow: 0 20px 50px rgba(0,0,0,0.6), inset 0 2px 4px #fff, inset 0 -4px 8px rgba(0,0,0,0.2); padding: 24px 20px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; }
   .screen { width: 264px; height: 200px; background: #111; border: 3px solid #222; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; box-shadow: inset 0 2px 6px rgba(0,0,0,0.4); position: relative; }
   .topbar { background: linear-gradient(to bottom, #f7f7f7, #dcdcdc); border-bottom: 1px solid #999; height: 22px; padding: 0 8px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: bold; color: #222; flex-shrink: 0; z-index: 2; }
   .battery { width: 20px; height: 10px; border: 1px solid #444; padding: 1px; display: flex; }
@@ -59,6 +58,10 @@
   .flip-ampm { position: absolute; top: 4px; left: 6px; font-size: 9px; font-weight: bold; color: #bbb; }
   .flip-sec { position: absolute; bottom: 4px; right: 6px; font-size: 10px; font-weight: bold; color: #4cd964; }
   .clock-date { font-size: 11px; color: #aaa; font-weight: 600; letter-spacing: 0.5px; }
+  .viz-view { width: 100%; background: radial-gradient(circle at bottom, #1b2735, #090a0f); display: none; flex-direction: column; justify-content: space-between; padding: 10px 12px 8px; box-sizing: border-box; color: #fff; }
+  .viz-title { font-size: 11px; font-weight: bold; color: #7fdbff; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .viz-bars { flex: 1; display: flex; align-items: flex-end; justify-content: space-between; gap: 4px; padding-top: 10px; }
+  .viz-bar { flex: 1; height: 8%; border-radius: 3px 3px 0 0; background: linear-gradient(to top, #00c6ff, #0072ff, #ff5e62); transition: height 0.06s ease-out; box-shadow: 0 0 6px rgba(0,198,255,0.5); }
   .wheel { margin-top: 34px; width: 205px; height: 205px; background: #fff; border-radius: 50%; box-shadow: 0 3px 10px rgba(0,0,0,0.18), inset 0 1px 3px rgba(0,0,0,0.1); position: relative; display: flex; justify-content: center; align-items: center; touch-action: none; cursor: grab; }
   .wheel:active { cursor: grabbing; }
   .wheel-btn { position: absolute; background: none; border: none; color: #888; font-weight: bold; font-size: 13px; cursor: pointer; padding: 12px; z-index: 2; }
@@ -118,6 +121,10 @@
         </div>
         <div class="clock-date" id="clockDate">Thursday, Dec 3</div>
       </div>
+      <div class="viz-view" id="vizView">
+        <div class="viz-title" id="vizSongTitle">Play a song to bounce!</div>
+        <div class="viz-bars" id="vizBars"></div>
+      </div>
     </div>
   </div>
   <div class="wheel" id="clickWheel">
@@ -137,19 +144,69 @@
   const npView = document.getElementById('nowPlayingView');
   const volView = document.getElementById('volumeView');
   const clockView = document.getElementById('clockView');
+  const vizView = document.getElementById('vizView');
   const wheelEl = document.getElementById('clickWheel');
   let currentView = 'menu', menuIdx = 0, songGridIdx = 0, songIdx = 0, tracks = [];
-  let clickCtx = null, didWheelScroll = false;
+  let clickCtx = null, didWheelScroll = false, analyser = null, freqData = null, vizBarEls = [];
 
   const homeApps = [
     { label: 'All Songs', icon: '🎵', color: 'bg-blue', action: () => showView('songs') },
     { label: 'Now Playing', icon: '💿', color: 'bg-silver', action: () => showView('np') },
-    { label: 'Shuffle Radio', icon: '🔀', color: 'bg-orange', action: () => { if (tracks.length) playTrack(Math.floor(Math.random() * tracks.length)); } },
+    { label: 'Visualizer', icon: '📊', color: 'bg-purple', action: () => showView('viz') },
     { label: 'Volume', icon: '🔊', color: 'bg-green', action: () => showView('vol') },
+    { label: 'Shuffle Radio', icon: '🔀', color: 'bg-orange', action: () => { if (tracks.length) playTrack(Math.floor(Math.random() * tracks.length)); } },
     { label: 'Clock', icon: '🕒', color: 'bg-dark', action: () => showView('clock') }
   ];
   const tileColors = ['bg-red', 'bg-blue', 'bg-green', 'bg-purple', 'bg-orange', 'bg-gold'];
   const tileIcons = ['🎶', '🎄', '🎵', '❄️', '🎅', '⭐'];
+
+  function setupVisualizer() {
+    const container = document.getElementById('vizBars');
+    for (let i = 0; i < 16; i++) {
+      const b = document.createElement('div');
+      b.className = 'viz-bar';
+      container.appendChild(b);
+      vizBarEls.push(b);
+    }
+    function animateViz() {
+      requestAnimationFrame(animateViz);
+      if (currentView !== 'viz') return;
+      if (audio.paused) {
+        vizBarEls.forEach(b => { b.style.height = '8%'; });
+        return;
+      }
+      if (analyser && freqData) {
+        analyser.getByteFrequencyData(freqData);
+        for (let i = 0; i < 16; i++) {
+          const val = freqData[i * 2] || 0;
+          bHeight = Math.max(10, Math.round((val / 255) * 100));
+          vizBarEls[i].style.height = bHeight + '%';
+        }
+      } else {
+        const t = performance.now() / 180;
+        for (let i = 0; i < 16; i++) {
+          const h = Math.round(25 + 65 * Math.abs(Math.sin(t + i * 0.55) * Math.cos(t * 0.7 - i * 0.3)));
+          vizBarEls[i].style.height = h + '%';
+        }
+      }
+    }
+    animateViz();
+  }
+
+  function connectAudioAnalyser() {
+    if (analyser) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      const actx = clickCtx || new Ctx();
+      clickCtx = actx;
+      const src = actx.createMediaElementSource(audio);
+      analyser = actx.createAnalyser();
+      analyser.fftSize = 64;
+      freqData = new Uint8Array(analyser.frequencyBinCount);
+      src.connect(analyser);
+      analyser.connect(actx.destination);
+    } catch (e) {}
+  }
 
   function playClickSound() {
     try {
@@ -185,7 +242,6 @@
   }
   setInterval(updateFlipClock, 1000);
   updateFlipClock();
-
   function buildGrid(items, trackEl, dotsEl, getSelectedIdx, onSelect) {
     trackEl.textContent = '';
     dotsEl.textContent = '';
@@ -231,6 +287,7 @@
     trackEl.querySelectorAll('.nano-tile').forEach(el => el.classList.toggle('selected', Number(el.dataset.idx) === selectedIdx));
     dotsEl.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === page));
   }
+
   function scrollStep(dir) {
     playClickSound();
     if (currentView === 'menu') {
@@ -281,6 +338,7 @@
   })();
 
   async function init() {
+    setupVisualizer();
     buildGrid(homeApps, document.getElementById('menuTrack'), document.getElementById('menuDots'), () => menuIdx, (idx, pageOnly) => {
       menuIdx = idx;
       updateGridSelection(document.getElementById('menuTrack'), document.getElementById('menuDots'), menuIdx);
@@ -309,9 +367,10 @@
     songGridIdx = songIdx;
     audio.src = encodeURI(tracks[songIdx].file);
     document.getElementById('songTitle').textContent = tracks[songIdx].name;
+    document.getElementById('vizSongTitle').textContent = tracks[songIdx].name;
     document.getElementById('trackNum').textContent = (songIdx + 1) + ' of ' + tracks.length;
     updateGridSelection(document.getElementById('songsTrack'), document.getElementById('songsDots'), songGridIdx);
-    if (autoPlay) { audio.play(); showView('np'); }
+    if (autoPlay) { connectAudioAnalyser(); audio.play(); showView('np'); }
   }
 
   function playTrack(i) { loadTrack(i, true); }
@@ -322,7 +381,8 @@
     npView.style.display = v === 'np' ? 'flex' : 'none';
     volView.style.display = v === 'vol' ? 'flex' : 'none';
     clockView.style.display = v === 'clock' ? 'flex' : 'none';
-    const titles = { menu: 'iPod', songs: 'All Songs', np: 'Now Playing', vol: 'Volume', clock: 'Clock' };
+    vizView.style.display = v === 'viz' ? 'flex' : 'none';
+    const titles = { menu: 'iPod', songs: 'All Songs', np: 'Now Playing', vol: 'Volume', clock: 'Clock', viz: 'Visualizer' };
     document.getElementById('headerTitle').textContent = titles[v] || 'iPod';
   }
   function goBack() {
@@ -333,22 +393,22 @@
   }
   function nextBtn() {
     if (didWheelScroll) return;
-    if (currentView === 'np' && tracks.length) { playClickSound(); playTrack(songIdx + 1); }
+    if ((currentView === 'np' || currentView === 'viz') && tracks.length) { playClickSound(); playTrack(songIdx + 1); }
     else scrollStep(1);
   }
   function prevBtn() {
     if (didWheelScroll) return;
-    if (currentView === 'np' && tracks.length) { playClickSound(); playTrack(songIdx - 1); }
+    if ((currentView === 'np' || currentView === 'viz') && tracks.length) { playClickSound(); playTrack(songIdx - 1); }
     else scrollStep(-1);
   }
   function selectItem() {
     playClickSound();
     if (currentView === 'menu') homeApps[menuIdx].action();
     else if (currentView === 'songs' && tracks.length) playTrack(songGridIdx);
-    else if (currentView === 'np') togglePlay();
+    else if (currentView === 'np' || currentView === 'viz') togglePlay();
     else goBack();
   }
-  function togglePlay() { if (didWheelScroll) return; playClickSound(); if (tracks.length) audio.paused ? audio.play() : audio.pause(); }
+  function togglePlay() { if (didWheelScroll) return; playClickSound(); if (tracks.length) { connectAudioAnalyser(); audio.paused ? audio.play() : audio.pause(); } }
   function setVol(val) {
     audio.volume = Math.max(0, Math.min(1, Math.round(val * 20) / 20));
     const pct = Math.round(audio.volume * 100);
