@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Christmas iPod Radio</title>
+<title>Ultimate iPod Nano</title>
 <style>
   body { background: #1a1a1d url("bg.webp") no-repeat center center fixed; background-size: cover; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; user-select: none; }
   .ipod { transform: scale(1.25); width: 310px; height: 510px; background: linear-gradient(145deg, #f2f3f5, #d4d6da); border-radius: 34px; box-shadow: 0 20px 50px rgba(0,0,0,0.6), inset 0 2px 4px rgba(255,255,255,0.7), inset 0 -4px 8px rgba(0,0,0,0.25); padding: 24px 20px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; transition: background 0.3s; }
   .screen { width: 264px; height: 200px; background: #111; border: 3px solid #222; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; box-shadow: inset 0 2px 6px rgba(0,0,0,0.4); position: relative; }
-  .topbar { background: linear-gradient(to bottom, #f7f7f7, #dcdcdc); border-bottom: 1px solid #999; height: 22px; padding: 0 8px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: bold; color: #222; flex-shrink: 0; z-index: 2; }
+  .topbar { background: linear-gradient(to bottom, #f7f7f7, #dcdcdc); border-bottom: 1px solid #999; height: 22px; padding: 0 8px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: bold; color: #222; flex-shrink: 0; z-index: 5; }
   .battery { width: 20px; height: 10px; border: 1px solid #444; padding: 1px; display: flex; }
   .battery-fill { background: #4cd964; width: 100%; height: 100%; }
   .screen-body { flex: 1; display: flex; overflow: hidden; position: relative; }
@@ -32,49 +32,58 @@
   .bg-red { background: linear-gradient(135deg, #cb2d3e, #ef473a); }
   .bg-gold { background: linear-gradient(135deg, #f7971e, #ffd200); }
   .bg-dark { background: linear-gradient(135deg, #434343, #000000); }
-  .now-playing { width: 100%; background: #fff; padding: 10px; box-sizing: border-box; display: none; flex-direction: column; justify-content: space-between; }
-  .np-top { display: flex; gap: 12px; align-items: center; }
-  .cd-disc { width: 82px; height: 82px; border-radius: 50%; flex-shrink: 0; position: relative; background: radial-gradient(circle, #fff 0 11%, #bbb 12% 15%, rgba(255,255,255,0.35) 16% 24%, transparent 25%), conic-gradient(from 45deg, #ff5e62, #ffd200, #4cd964, #5ac8fa, #af52de, #ff5e62, #ffd200, #4cd964, #5ac8fa, #ff5e62); box-shadow: 0 4px 10px rgba(0,0,0,0.35), inset 0 0 0 2px rgba(255,255,255,0.6); animation: spinCD 3.5s linear infinite; animation-play-state: paused; }
-  .cd-disc::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(125deg, rgba(255,255,255,0.55) 0%, transparent 45%, rgba(255,255,255,0.3) 100%); pointer-events: none; }
+  .now-playing { width: 100%; background: #fff; padding: 8px 10px; box-sizing: border-box; display: none; flex-direction: column; justify-content: space-between; }
+  .np-top { display: flex; gap: 10px; align-items: center; }
+  .cd-disc { width: 80px; height: 80px; border-radius: 50%; flex-shrink: 0; position: relative; background-size: cover; background-position: center; background-image: radial-gradient(circle, #fff 0 11%, #bbb 12% 15%, rgba(255,255,255,0.35) 16% 24%, transparent 25%), conic-gradient(from 45deg, #ff5e62, #ffd200, #4cd964, #5ac8fa, #af52de, #ff5e62, #ffd200, #4cd964, #5ac8fa, #ff5e62); box-shadow: 0 4px 10px rgba(0,0,0,0.35), inset 0 0 0 2px rgba(255,255,255,0.6); animation: spinCD 3.5s linear infinite; animation-play-state: paused; cursor: grab; }
+  .cd-disc:active { cursor: grabbing; }
+  .cd-disc::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, #fff 0 10%, #aaa 11% 14%, transparent 15%), linear-gradient(125deg, rgba(255,255,255,0.45) 0%, transparent 45%, rgba(255,255,255,0.25) 100%); pointer-events: none; }
   .cd-disc.spinning { animation-play-state: running; }
   @keyframes spinCD { 100% { transform: rotate(360deg); } }
   .np-info { overflow: hidden; flex: 1; }
-  .np-title { font-size: 13px; font-weight: bold; color: #111; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .np-sub { font-size: 11px; color: #555; }
-  .progress-wrap { margin-top: 6px; }
-  .progress-bar { width: 100%; height: 8px; background: #e0e0e0; border-radius: 4px; overflow: hidden; border: 1px solid #bbb; cursor: pointer; }
+  .np-title { font-size: 12px; font-weight: bold; color: #111; margin-bottom: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .np-sub { font-size: 10px; color: #555; }
+  .dj-row { display: flex; gap: 4px; margin-top: 4px; }
+  .dj-btn { font-size: 9px; font-weight: bold; padding: 2px 5px; border-radius: 4px; border: 1px solid #bbb; background: #f2f2f5; cursor: pointer; color: #222; }
+  .dj-btn.active { background: #1c64d1; color: #fff; border-color: #1c64d1; }
+  .progress-wrap { margin-top: 4px; }
+  .progress-bar { width: 100%; height: 7px; background: #e0e0e0; border-radius: 4px; overflow: hidden; border: 1px solid #bbb; cursor: pointer; }
   .progress-fill { height: 100%; width: 0%; background: linear-gradient(to bottom, #5ba4fc, #1a68d6); }
-  .time-row { display: flex; justify-content: space-between; font-size: 10px; color: #555; margin-top: 3px; }
-  .vol-view { width: 100%; background: #fff; padding: 14px 16px; box-sizing: border-box; display: none; flex-direction: column; justify-content: center; align-items: center; gap: 10px; }
-  .vol-big { font-size: 26px; font-weight: bold; color: #111; }
+  .time-row { display: flex; justify-content: space-between; font-size: 9px; color: #555; margin-top: 2px; }
+  .vol-view, .settings-view { width: 100%; background: #f4f5f7; padding: 10px 14px; box-sizing: border-box; display: none; flex-direction: column; justify-content: center; align-items: center; gap: 8px; }
+  .vol-big { font-size: 24px; font-weight: bold; color: #111; }
   .vol-slider-row { width: 100%; display: flex; align-items: center; gap: 8px; font-size: 14px; }
-  .vol-bar { flex: 1; height: 14px; background: #e0e0e0; border-radius: 7px; overflow: hidden; border: 1px solid #aaa; cursor: pointer; box-shadow: inset 0 1px 3px rgba(0,0,0,0.2); }
-  .vol-fill { height: 100%; width: 100%; background: linear-gradient(to bottom, #5ba4fc, #1a68d6); transition: width 0.12s; }
-  .vol-hint { font-size: 10px; color: #666; }
+  .vol-bar { flex: 1; height: 14px; background: #e0e0e0; border-radius: 7px; overflow: hidden; border: 1px solid #aaa; cursor: pointer; }
+  .vol-fill { height: 100%; width: 100%; background: linear-gradient(to bottom, #5ba4fc, #1a68d6); }
   .clock-view { width: 100%; background: #141414; display: none; flex-direction: column; justify-content: center; align-items: center; gap: 8px; color: #fff; }
   .flip-row { display: flex; align-items: center; gap: 6px; }
-  .flip-card { background: linear-gradient(to bottom, #333 0%, #222 49%, #111 51%, #262626 100%); border: 1px solid #444; border-radius: 8px; width: 78px; height: 74px; display: flex; align-items: center; justify-content: center; font-size: 42px; font-weight: 800; letter-spacing: -1px; position: relative; box-shadow: 0 4px 10px rgba(0,0,0,0.6); }
-  .flip-card::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; background: rgba(0,0,0,0.85); }
-  .flip-ampm { position: absolute; top: 4px; left: 6px; font-size: 9px; font-weight: bold; color: #bbb; }
-  .flip-sec { position: absolute; bottom: 4px; right: 6px; font-size: 10px; font-weight: bold; color: #4cd964; }
-  .clock-date { font-size: 11px; color: #aaa; font-weight: 600; letter-spacing: 0.5px; }
+  .flip-card { background: linear-gradient(to bottom, #333 0%, #222 49%, #111 51%, #262626 100%); border: 1px solid #444; border-radius: 8px; width: 78px; height: 74px; display: flex; align-items: center; justify-content: center; font-size: 42px; font-weight: 800; position: relative; }
+  .flip-ampm { position: absolute; top: 4px; left: 6px; font-size: 9px; color: #bbb; }
+  .flip-sec { position: absolute; bottom: 4px; right: 6px; font-size: 10px; color: #4cd964; }
+  .clock-date { font-size: 11px; color: #aaa; font-weight: 600; }
   .viz-view { width: 100%; background: radial-gradient(circle at bottom, #1b2735, #090a0f); display: none; flex-direction: column; justify-content: space-between; padding: 10px 12px 8px; box-sizing: border-box; color: #fff; }
   .viz-title { font-size: 11px; font-weight: bold; color: #7fdbff; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .viz-bars { flex: 1; display: flex; align-items: flex-end; justify-content: space-between; gap: 4px; padding-top: 10px; }
-  .viz-bar { flex: 1; height: 8%; border-radius: 3px 3px 0 0; background: linear-gradient(to top, #00c6ff, #0072ff, #ff5e62); transition: height 0.06s ease-out; box-shadow: 0 0 6px rgba(0,198,255,0.5); }
-  .settings-view { width: 100%; background: #f4f5f7; display: none; flex-direction: column; justify-content: center; gap: 10px; padding: 10px 12px; box-sizing: border-box; }
-  .set-row { background: #fff; border: 1px solid #d0d3d8; border-radius: 8px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 11px; font-weight: 700; color: #222; }
+  .viz-bar { flex: 1; height: 8%; border-radius: 3px 3px 0 0; background: linear-gradient(to top, #00c6ff, #0072ff, #ff5e62); transition: height 0.06s ease-out; }
+  .set-row { width: 100%; background: #fff; border: 1px solid #d0d3d8; border-radius: 8px; padding: 7px 10px; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 11px; font-weight: 700; color: #222; }
   .set-row.active { background: linear-gradient(to bottom, #4b91f7, #1c64d1); color: #fff; border-color: #1c64d1; }
-  .set-val { display: flex; align-items: center; gap: 6px; font-weight: 600; }
-  .swatch { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.3); }
-  .set-hint { font-size: 10px; color: #666; text-align: center; }
+  .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.3); vertical-align: middle; margin-right: 4px; }
+  /* 3D Cover Flow */
+  .cf-view { width: 100%; background: linear-gradient(to bottom, #1c1c24, #09090c); display: none; flex-direction: column; align-items: center; justify-content: space-between; padding: 8px; box-sizing: border-box; perspective: 500px; overflow: hidden; }
+  .cf-stage { position: relative; width: 100%; height: 118px; display: flex; align-items: center; justify-content: center; transform-style: preserve-3d; }
+  .cf-card { position: absolute; width: 88px; height: 88px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 36px; color: #fff; box-shadow: 0 8px 18px rgba(0,0,0,0.7); border: 1.5px solid rgba(255,255,255,0.4); transition: transform 0.28s ease, opacity 0.28s ease; cursor: pointer; background-size: cover; background-position: center; -webkit-box-reflect: below 2px linear-gradient(transparent 65%, rgba(255,255,255,0.25)); }
+  .cf-label { font-size: 11px; font-weight: bold; color: #fff; text-align: center; max-width: 230px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Arcade Canvas & Slide-to-Unlock Lock Screen */
+  .game-view { width: 100%; background: #0c1424; display: none; position: relative; }
+  #gameCanvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+  .lock-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(15,23,42,0.92), rgba(2,6,23,0.97)); z-index: 10; display: none; flex-direction: column; justify-content: space-between; align-items: center; padding: 10px 14px; box-sizing: border-box; color: #fff; }
+  .lock-time { font-size: 32px; font-weight: 800; letter-spacing: -1px; margin-top: 4px; }
+  .lock-song { font-size: 10px; color: #93c5fd; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .slide-track { width: 100%; height: 28px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); border-radius: 14px; position: relative; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #cbd5e1; font-weight: 600; overflow: hidden; }
+  .slide-knob { position: absolute; left: 2px; width: 34px; height: 22px; border-radius: 11px; background: linear-gradient(to bottom, #fff, #cbd5e1); color: #111; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; cursor: grab; box-shadow: 0 2px 5px rgba(0,0,0,0.5); }
   .wheel { margin-top: 34px; width: 205px; height: 205px; background: #fff; border-radius: 50%; box-shadow: 0 3px 10px rgba(0,0,0,0.22), inset 0 1px 3px rgba(0,0,0,0.12); position: relative; display: flex; justify-content: center; align-items: center; touch-action: none; cursor: grab; transition: background 0.3s; }
-  .wheel:active { cursor: grabbing; }
   .wheel-btn { position: absolute; background: none; border: none; color: #888; font-weight: bold; font-size: 13px; cursor: pointer; padding: 12px; z-index: 2; }
-  .wheel-btn:active { color: #222; }
   .btn-menu { top: 8px; } .btn-prev { left: 8px; font-size: 15px; } .btn-next { right: 8px; font-size: 15px; } .btn-play { bottom: 8px; font-size: 15px; }
   .center-btn { width: 74px; height: 74px; border-radius: 50%; background: linear-gradient(145deg, #d6d8dc, #f0f1f3); border: 1px solid #bbb; box-shadow: inset 0 2px 4px rgba(0,0,0,0.15); cursor: pointer; z-index: 3; }
-  .center-btn:active { background: #ccc; }
 </style>
 </head>
 <body>
@@ -89,59 +98,45 @@
       </div>
     </div>
     <div class="screen-body">
-      <div class="nano-view" id="menuView">
-        <div class="pages-track" id="menuTrack"></div>
-        <div class="page-dots" id="menuDots"></div>
+      <div class="lock-overlay" id="lockScreen">
+        <div style="text-align:center;"><div class="lock-time" id="lockTime">12:00</div><div class="lock-song" id="lockSong">iPod Locked</div></div>
+        <div class="slide-track" id="slideTrack"><div class="slide-knob" id="slideKnob">➔</div><span>slide to unlock</span></div>
       </div>
-      <div class="nano-view" id="songsView" style="display:none;">
-        <div class="pages-track" id="songsTrack"></div>
-        <div class="page-dots" id="songsDots"></div>
-      </div>
+      <div class="nano-view" id="menuView"><div class="pages-track" id="menuTrack"></div><div class="page-dots" id="menuDots"></div></div>
+      <div class="nano-view" id="songsView" style="display:none;"><div class="pages-track" id="songsTrack"></div><div class="page-dots" id="songsDots"></div></div>
+      <div class="cf-view" id="cfView"><div class="cf-stage" id="cfStage"></div><div class="cf-label" id="cfLabel">Cover Flow</div></div>
       <div class="now-playing" id="nowPlayingView">
         <div class="np-top">
-          <div class="cd-disc" id="cdDisc"></div>
+          <div class="cd-disc" id="cdDisc" title="Drag to DJ scratch!"></div>
           <div class="np-info">
             <div class="np-title" id="songTitle">Loading...</div>
             <div class="np-sub" id="trackNum">Track 1</div>
-            <div class="np-sub" id="volText">Volume: 100%</div>
+            <div class="dj-row">
+              <button class="dj-btn" id="spdSlow" onclick="setRate(0.85)">Slowed</button>
+              <button class="dj-btn active" id="spdNorm" onclick="setRate(1.0)">1.0x</button>
+              <button class="dj-btn" id="spdFast" onclick="setRate(1.25)">Nightcore</button>
+            </div>
           </div>
         </div>
         <div class="progress-wrap">
           <div class="progress-bar" id="progressBar"><div class="progress-fill" id="progressFill"></div></div>
-          <div class="time-row"><span id="elapsed">0:00</span><span id="duration">0:00</span></div>
+          <div class="time-row"><span id="elapsed">0:00</span><span id="volText">Vol: 100%</span><span id="duration">0:00</span></div>
         </div>
       </div>
       <div class="vol-view" id="volumeView">
         <div class="vol-big" id="volBig">100%</div>
-        <div class="vol-slider-row">
-          <span>🔉</span>
-          <div class="vol-bar" id="volBar"><div class="vol-fill" id="volFill"></div></div>
-          <span>🔊</span>
-        </div>
-        <div class="vol-hint">Spin wheel or press ⏮ / ⏭</div>
+        <div class="vol-slider-row"><span>🔉</span><div class="vol-bar" id="volBar"><div class="vol-fill" id="volFill"></div></div><span>🔊</span></div>
       </div>
       <div class="clock-view" id="clockView">
-        <div class="flip-row">
-          <div class="flip-card"><span class="flip-ampm" id="clockAmPm">AM</span><span id="clockHr">12</span></div>
-          <div class="flip-card"><span id="clockMin">00</span><span class="flip-sec" id="clockSec">00</span></div>
-        </div>
+        <div class="flip-row"><div class="flip-card"><span class="flip-ampm" id="clockAmPm">AM</span><span id="clockHr">12</span></div><div class="flip-card"><span id="clockMin">00</span><span class="flip-sec" id="clockSec">00</span></div></div>
         <div class="clock-date" id="clockDate">Thursday, Dec 3</div>
       </div>
-      <div class="viz-view" id="vizView">
-        <div class="viz-title" id="vizSongTitle">Play a song to bounce!</div>
-        <div class="viz-bars" id="vizBars"></div>
-      </div>
+      <div class="viz-view" id="vizView"><div class="viz-title" id="vizSongTitle">Play a song!</div><div class="viz-bars" id="vizBars"></div></div>
       <div class="settings-view" id="settingsView">
-        <div class="set-row active" id="setRow0" onclick="cycleSetting(0)">
-          <span>Shell Color</span>
-          <span class="set-val"><span class="swatch" id="shellSwatch"></span><span id="shellName">Classic Silver</span></span>
-        </div>
-        <div class="set-row" id="setRow1" onclick="cycleSetting(1)">
-          <span>Wallpaper</span>
-          <span class="set-val"><span class="swatch" id="wallSwatch"></span><span id="wallName">Ocean</span></span>
-        </div>
-        <div class="set-hint">Tap row or press Center to change</div>
+        <div class="set-row active" id="setRow0" onclick="cycleSetting(0)"><span>Shell Color</span><span><span class="swatch" id="shellSwatch"></span><span id="shellName">Silver</span></span></div>
+        <div class="set-row" id="setRow1" onclick="cycleSetting(1)"><span>Wallpaper</span><span><span class="swatch" id="wallSwatch"></span><span id="wallName">Ocean</span></span></div>
       </div>
+      <div class="game-view" id="gameView"><canvas id="gameCanvas" width="264" height="178"></canvas></div>
     </div>
   </div>
   <div class="wheel" id="clickWheel">
@@ -156,17 +151,21 @@
 <script>
   const audio = document.getElementById('radioAudio');
   const cdDisc = document.getElementById('cdDisc');
-  const menuView = document.getElementById('menuView');
-  const songsView = document.getElementById('songsView');
-  const npView = document.getElementById('nowPlayingView');
-  const volView = document.getElementById('volumeView');
-  const clockView = document.getElementById('clockView');
-  const vizView = document.getElementById('vizView');
-  const settingsView = document.getElementById('settingsView');
   const wheelEl = document.getElementById('clickWheel');
+  const views = {
+    menu: document.getElementById('menuView'),
+    songs: document.getElementById('songsView'),
+    cf: document.getElementById('cfView'),
+    np: document.getElementById('nowPlayingView'),
+    vol: document.getElementById('volumeView'),
+    clock: document.getElementById('clockView'),
+    viz: document.getElementById('vizView'),
+    settings: document.getElementById('settingsView'),
+    game: document.getElementById('gameView')
+  };
   let currentView = 'menu', menuIdx = 0, songGridIdx = 0, songIdx = 0, tracks = [];
   let clickCtx = null, didWheelScroll = false, analyser = null, freqData = null, vizBarEls = [];
-  let setRowIdx = 0, shellIdx = 0, wallIdx = 0;
+  let setRowIdx = 0, shellIdx = 0, wallIdx = 0, gameMode = 'flappy', gameLoopId = null;
 
   const shells = [
     { name: 'Classic Silver', bg: 'linear-gradient(145deg, #f2f3f5, #d4d6da)', wheel: '#ffffff', btn: '#888888', swatch: '#dfe1e5' },
@@ -175,7 +174,6 @@
     { name: 'Gold', bg: 'linear-gradient(145deg, #f3d08a, #c79c46)', wheel: '#fffdf7', btn: '#7a6230', swatch: '#dfb868' },
     { name: 'Midnight Blue', bg: 'linear-gradient(145deg, #2b5876, #16222a)', wheel: '#f4f7fa', btn: '#5c768d', swatch: '#23445b' }
   ];
-
   const wallpapers = [
     { name: 'Ocean', bg: 'radial-gradient(circle at top, #2c5364, #203a43, #0f2027)', swatch: '#2c5364' },
     { name: 'Christmas Pine', bg: 'radial-gradient(circle at top, #1d976c, #134e5e, #09241b)', swatch: '#1d976c' },
@@ -183,142 +181,249 @@
     { name: 'Midnight', bg: 'radial-gradient(circle at top, #41295a, #2f0743, #0c0214)', swatch: '#41295a' },
     { name: 'Candy Cane', bg: 'repeating-linear-gradient(135deg, #b31217 0 14px, #7a090c 14px 28px)', swatch: '#b31217' }
   ];
-
   const homeApps = [
     { label: 'All Songs', icon: '🎵', color: 'bg-blue', action: () => showView('songs') },
+    { label: 'Cover Flow', icon: '🗂️', color: 'bg-purple', action: () => showView('cf') },
     { label: 'Now Playing', icon: '💿', color: 'bg-silver', action: () => showView('np') },
-    { label: 'Visualizer', icon: '📊', color: 'bg-purple', action: () => showView('viz') },
-    { label: 'Volume', icon: '🔊', color: 'bg-green', action: () => showView('vol') },
-    { label: 'Shuffle Radio', icon: '🔀', color: 'bg-orange', action: () => { if (tracks.length) playTrack(Math.floor(Math.random() * tracks.length)); } },
+    { label: 'Visualizer', icon: '📊', color: 'bg-green', action: () => showView('viz') },
+    { label: 'Flappy iPod', icon: '🐦', color: 'bg-gold', action: () => startGame('flappy') },
+    { label: 'Brick Game', icon: '🧱', color: 'bg-red', action: () => startGame('brick') },
+    { label: 'Volume', icon: '🔊', color: 'bg-blue', action: () => showView('vol') },
     { label: 'Clock', icon: '🕒', color: 'bg-dark', action: () => showView('clock') },
-    { label: 'Settings', icon: '⚙️', color: 'bg-silver', action: () => showView('settings') }
+    { label: 'Lock Screen', icon: '🔒', color: 'bg-silver', action: () => lockDevice() },
+    { label: 'Settings', icon: '⚙️', color: 'bg-orange', action: () => showView('settings') }
   ];
   const tileColors = ['bg-red', 'bg-blue', 'bg-green', 'bg-purple', 'bg-orange', 'bg-gold'];
   const tileIcons = ['🎶', '🎄', '🎵', '❄️', '🎅', '⭐'];
 
+  function playClickSound() {
+    try {
+      if (!clickCtx) clickCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (clickCtx.state === 'suspended') clickCtx.resume();
+      const osc = clickCtx.createOscillator(), gain = clickCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(1100, clickCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(220, clickCtx.currentTime + 0.018);
+      gain.gain.setValueAtTime(0.12, clickCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, clickCtx.currentTime + 0.018);
+      osc.connect(gain); gain.connect(clickCtx.destination);
+      osc.start(); osc.stop(clickCtx.currentTime + 0.02);
+    } catch (e) {}
+  }
+  function fmt(t) { return isFinite(t) ? Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') : '0:00'; }
+  function cleanTitle(f) { return f.replace(/\.[^/.]+$/, '').replace(/\s*[\(\[].*?[\)\]]/g, '').trim(); }
   function applyTheme() {
-    const s = shells[shellIdx];
-    const w = wallpapers[wallIdx];
+    const s = shells[shellIdx], w = wallpapers[wallIdx];
     document.getElementById('ipodBody').style.background = s.bg;
     wheelEl.style.background = s.wheel;
     wheelEl.querySelectorAll('.wheel-btn').forEach(b => { b.style.color = s.btn; });
-    menuView.style.background = w.bg;
-    songsView.style.background = w.bg;
+    views.menu.style.background = w.bg;
+    views.songs.style.background = w.bg;
     document.getElementById('shellName').textContent = s.name;
     document.getElementById('shellSwatch').style.background = s.swatch;
     document.getElementById('wallName').textContent = w.name;
     document.getElementById('wallSwatch').style.background = w.swatch;
     try { localStorage.setItem('ipodTheme', JSON.stringify({ shellIdx, wallIdx })); } catch (e) {}
   }
-
   function cycleSetting(row) {
     setRowIdx = row;
-    document.getElementById('setRow0').classList.toggle('active', setRowIdx === 0);
-    document.getElementById('setRow1').classList.toggle('active', setRowIdx === 1);
+    document.getElementById('setRow0').classList.toggle('active', row === 0);
+    document.getElementById('setRow1').classList.toggle('active', row === 1);
     playClickSound();
     if (row === 0) shellIdx = (shellIdx + 1) % shells.length;
     else wallIdx = (wallIdx + 1) % wallpapers.length;
     applyTheme();
   }
+  function setRate(r) {
+    audio.playbackRate = r;
+    document.getElementById('spdSlow').classList.toggle('active', r < 1);
+    document.getElementById('spdNorm').classList.toggle('active', r === 1);
+    document.getElementById('spdFast').classList.toggle('active', r > 1);
+    playClickSound();
+  }
+  // DJ Turntable Scratching directly on the CD
+  (function setupDJScratch() {
+    let scratching = false, lastX = 0;
+    cdDisc.addEventListener('mousedown', (e) => { scratching = true; lastX = e.clientX; e.stopPropagation(); });
+    window.addEventListener('mousemove', (e) => {
+      if (!scratching || !audio.duration) return;
+      const dx = e.clientX - lastX; lastX = e.clientX;
+      audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + dx * 0.08));
+    });
+    window.addEventListener('mouseup', () => { scratching = false; });
+    cdDisc.addEventListener('touchstart', (e) => { scratching = true; lastX = e.touches[0].clientX; }, { passive: true });
+    window.addEventListener('touchmove', (e) => {
+      if (!scratching || !audio.duration) return;
+      const dx = e.touches[0].clientX - lastX; lastX = e.touches[0].clientX;
+      audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + dx * 0.08));
+    }, { passive: true });
+    window.addEventListener('touchend', () => { scratching = false; });
+  })();
+
+  function renderCoverFlow() {
+    const stage = document.getElementById('cfStage');
+    stage.textContent = '';
+    if (!tracks.length) return;
+    tracks.forEach((t, i) => {
+      const diff = i - songGridIdx;
+      if (Math.abs(diff) > 3) return;
+      const card = document.createElement('div');
+      card.className = 'cf-card ' + tileColors[i % tileColors.length];
+      if (t.cover) card.style.backgroundImage = 'url("' + encodeURI(t.cover) + '")';
+      else card.textContent = tileIcons[i % tileIcons.length];
+      const tx = diff === 0 ? 0 : (diff < 0 ? -52 + diff * 22 : 52 + diff * 22);
+      const tz = diff === 0 ? 35 : -30 - Math.abs(diff) * 15;
+      const ry = diff === 0 ? 0 : (diff < 0 ? 55 : -55);
+      card.style.transform = 'translateX(' + tx + 'px) translateZ(' + tz + 'px) rotateY(' + ry + 'deg)';
+      card.style.zIndex = 10 - Math.abs(diff);
+      card.onclick = () => {
+        playClickSound();
+        if (i === songGridIdx) playTrack(i);
+        else { songGridIdx = i; renderCoverFlow(); }
+      };
+      stage.appendChild(card);
+    });
+    document.getElementById('cfLabel').textContent = tracks[songGridIdx].name;
+  }
+
+  // Slide-to-Unlock Lock Screen
+  function lockDevice() {
+    document.getElementById('lockSong').textContent = tracks[songIdx] ? tracks[songIdx].name : 'iPod Locked';
+    document.getElementById('slideKnob').style.left = '2px';
+    document.getElementById('lockScreen').style.display = 'flex';
+  }
+  (function setupSlideUnlock() {
+    const knob = document.getElementById('slideKnob'), track = document.getElementById('slideTrack');
+    let sliding = false, startX = 0;
+    function down(x) { sliding = true; startX = x; }
+    function move(x) {
+      if (!sliding) return;
+      const max = track.clientWidth - knob.clientWidth - 4;
+      const pos = Math.max(2, Math.min(max, x - startX + 2));
+      knob.style.left = pos + 'px';
+      if (pos >= max - 4) { sliding = false; playClickSound(); document.getElementById('lockScreen').style.display = 'none'; }
+    }
+    function up() { if (sliding) { sliding = false; knob.style.left = '2px'; } }
+    knob.addEventListener('mousedown', (e) => down(e.clientX));
+    window.addEventListener('mousemove', (e) => move(e.clientX));
+    window.addEventListener('mouseup', up);
+    knob.addEventListener('touchstart', (e) => down(e.touches[0].clientX), { passive: true });
+    window.addEventListener('touchmove', (e) => move(e.touches[0].clientX), { passive: true });
+    window.addEventListener('touchend', up);
+  })();
+
+  // Built-In Arcade: Flappy iPod & Brick Breaker
+  const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
+  let bird = { y: 80, vy: 0 }, pipes = [], score = 0, highFlappy = Number(localStorage.getItem('flappyHi') || 0);
+  let paddleX = 100, ball = { x: 132, y: 120, vx: 2.2, vy: -2.2 }, bricks = [], brickScore = 0;
+
+  function flapBird() { if (currentView === 'game' && gameMode === 'flappy') { bird.vy = -3.8; playClickSound(); } }
+  canvas.addEventListener('mousedown', flapBird);
+  canvas.addEventListener('touchstart', (e) => { e.preventDefault(); flapBird(); }, { passive: false });
+
+  function startGame(mode) {
+    gameMode = mode; showView('game');
+    if (gameLoopId) cancelAnimationFrame(gameLoopId);
+    if (mode === 'flappy') {
+      bird = { y: 80, vy: 0 }; pipes = [{ x: 264, gapY: 65 }]; score = 0;
+    } else {
+      paddleX = 100; ball = { x: 132, y: 130, vx: 2.1, vy: -2.1 }; brickScore = 0; bricks = [];
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) bricks.push({ x: 8 + c * 42, y: 16 + r * 16, alive: true, col: ['#ff5e62','#ffd200','#4cd964'][r] });
+    }
+    function loop() {
+      if (currentView !== 'game') return;
+      gameLoopId = requestAnimationFrame(loop);
+      ctx.fillStyle = '#0c1424'; ctx.fillRect(0, 0, 264, 178);
+      if (gameMode === 'flappy') {
+        bird.vy += 0.22; bird.y += bird.vy;
+        if (pipes[pipes.length - 1].x < 145) pipes.push({ x: 264, gapY: 32 + Math.random() * 68 });
+        pipes.forEach(p => {
+          p.x -= 1.8;
+          ctx.fillStyle = '#22c55e'; ctx.fillRect(p.x, 0, 26, p.gapY); ctx.fillRect(p.x, p.gapY + 54, 26, 178);
+          if (p.x + 26 === 48) { score++; if (score > highFlappy) { highFlappy = score; localStorage.setItem('flappyHi', highFlappy); } }
+          if (54 > p.x && 38 < p.x + 26 && (bird.y - 7 < p.gapY || bird.y + 7 > p.gapY + 54)) { bird.y = 80; bird.vy = 0; pipes = [{ x: 264, gapY: 65 }]; score = 0; }
+        });
+        pipes = pipes.filter(p => p.x > -30);
+        if (bird.y > 172 || bird.y < 6) { bird.y = 80; bird.vy = 0; pipes = [{ x: 264, gapY: 65 }]; score = 0; }
+        ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(46, bird.y, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.fillText('Score: ' + score + '  Best: ' + highFlappy, 8, 14);
+      } else {
+        ball.x += ball.vx; ball.y += ball.vy;
+        if (ball.x < 6 || ball.x > 258) ball.vx *= -1;
+        if (ball.y < 6) ball.vy *= -1;
+        if (ball.y > 156 && ball.x > paddleX && ball.x < paddleX + 54) ball.vy = -Math.abs(ball.vy);
+        if (ball.y > 178) { ball = { x: 132, y: 120, vx: 2.1, vy: -2.1 }; }
+        bricks.forEach(b => {
+          if (!b.alive) return;
+          ctx.fillStyle = b.col; ctx.fillRect(b.x, b.y, 38, 11);
+          if (ball.x > b.x && ball.x < b.x + 38 && ball.y > b.y && ball.y < b.y + 11) { b.alive = false; ball.vy *= -1; brickScore += 10; playClickSound(); }
+        });
+        ctx.fillStyle = '#38bdf8'; ctx.fillRect(paddleX, 162, 54, 7);
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ball.x, ball.y, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.font = 'bold 10px sans-serif'; ctx.fillText('Pts: ' + brickScore, 8, 11);
+      }
+    }
+    loop();
+  }
+  function updateFlipClock() {
+    const now = new Date();
+    let h = now.getHours();
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    const hh = String(h).padStart(2, '0'), mm = String(now.getMinutes()).padStart(2, '0');
+    document.getElementById('clockAmPm').textContent = ampm;
+    document.getElementById('clockHr').textContent = hh;
+    document.getElementById('clockMin').textContent = mm;
+    document.getElementById('clockSec').textContent = String(now.getSeconds()).padStart(2, '0');
+    document.getElementById('lockTime').textContent = h + ':' + mm;
+    document.getElementById('clockDate').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+  }
+  setInterval(updateFlipClock, 1000); updateFlipClock();
 
   function setupVisualizer() {
     const container = document.getElementById('vizBars');
-    for (let i = 0; i < 16; i++) {
-      const b = document.createElement('div');
-      b.className = 'viz-bar';
-      container.appendChild(b);
-      vizBarEls.push(b);
-    }
+    for (let i = 0; i < 16; i++) { const b = document.createElement('div'); b.className = 'viz-bar'; container.appendChild(b); vizBarEls.push(b); }
     function animateViz() {
       requestAnimationFrame(animateViz);
       if (currentView !== 'viz') return;
       if (audio.paused) { vizBarEls.forEach(b => { b.style.height = '8%'; }); return; }
       if (analyser && freqData) {
         analyser.getByteFrequencyData(freqData);
-        for (let i = 0; i < 16; i++) {
-          const val = freqData[i * 2] || 0;
-          vizBarEls[i].style.height = Math.max(10, Math.round((val / 255) * 100)) + '%';
-        }
+        for (let i = 0; i < 16; i++) vizBarEls[i].style.height = Math.max(10, Math.round(((freqData[i * 2] || 0) / 255) * 100)) + '%';
       } else {
         const t = performance.now() / 180;
-        for (let i = 0; i < 16; i++) {
-          const h = Math.round(25 + 65 * Math.abs(Math.sin(t + i * 0.55) * Math.cos(t * 0.7 - i * 0.3)));
-          vizBarEls[i].style.height = h + '%';
-        }
+        for (let i = 0; i < 16; i++) vizBarEls[i].style.height = Math.round(25 + 65 * Math.abs(Math.sin(t + i * 0.55) * Math.cos(t * 0.7 - i * 0.3))) + '%';
       }
     }
     animateViz();
   }
-
   function connectAudioAnalyser() {
     if (analyser) return;
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
-      const actx = clickCtx || new Ctx();
-      clickCtx = actx;
+      const actx = clickCtx || new Ctx(); clickCtx = actx;
       const src = actx.createMediaElementSource(audio);
-      analyser = actx.createAnalyser();
-      analyser.fftSize = 64;
+      analyser = actx.createAnalyser(); analyser.fftSize = 64;
       freqData = new Uint8Array(analyser.frequencyBinCount);
-      src.connect(analyser);
-      analyser.connect(actx.destination);
+      src.connect(analyser); analyser.connect(actx.destination);
     } catch (e) {}
   }
 
-  function playClickSound() {
-    try {
-      if (!clickCtx) clickCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (clickCtx.state === 'suspended') clickCtx.resume();
-      const osc = clickCtx.createOscillator();
-      const gain = clickCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(1100, clickCtx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(220, clickCtx.currentTime + 0.018);
-      gain.gain.setValueAtTime(0.12, clickCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, clickCtx.currentTime + 0.018);
-      osc.connect(gain);
-      gain.connect(clickCtx.destination);
-      osc.start();
-      osc.stop(clickCtx.currentTime + 0.02);
-    } catch (e) {}
-  }
-
-  function fmt(t) { return isFinite(t) ? Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') : '0:00'; }
-  function cleanTitle(filename) { return filename.replace(/\.[^/.]+$/, '').replace(/\s*[\(\[].*?[\)\]]/g, '').trim(); }
-
-  function updateFlipClock() {
-    const now = new Date();
-    let h = now.getHours();
-    const ampm = h >= 12 ? 'PM' : 'AM';
-    h = h % 12 || 12;
-    document.getElementById('clockAmPm').textContent = ampm;
-    document.getElementById('clockHr').textContent = String(h).padStart(2, '0');
-    document.getElementById('clockMin').textContent = String(now.getMinutes()).padStart(2, '0');
-    document.getElementById('clockSec').textContent = String(now.getSeconds()).padStart(2, '0');
-    document.getElementById('clockDate').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
-  }
-  setInterval(updateFlipClock, 1000);
-  updateFlipClock();
   function buildGrid(items, trackEl, dotsEl, getSelectedIdx, onSelect) {
-    trackEl.textContent = '';
-    dotsEl.textContent = '';
+    trackEl.textContent = ''; dotsEl.textContent = '';
     const pageCount = Math.ceil(items.length / 4);
     for (let p = 0; p < pageCount; p++) {
-      const page = document.createElement('div');
-      page.className = 'nano-page';
+      const page = document.createElement('div'); page.className = 'nano-page';
       items.slice(p * 4, p * 4 + 4).forEach((item, offset) => {
         const globalIdx = p * 4 + offset;
         const tile = document.createElement('div');
         tile.className = 'nano-tile' + (globalIdx === getSelectedIdx() ? ' selected' : '');
         tile.dataset.idx = globalIdx;
         const iconBox = document.createElement('div');
-        iconBox.className = 'nano-icon ' + item.color;
-        iconBox.textContent = item.icon;
+        iconBox.className = 'nano-icon ' + item.color; iconBox.textContent = item.icon;
         const lbl = document.createElement('div');
-        lbl.className = 'nano-label';
-        lbl.textContent = item.label;
-        tile.appendChild(iconBox);
-        tile.appendChild(lbl);
+        lbl.className = 'nano-label'; lbl.textContent = item.label;
+        tile.appendChild(iconBox); tile.appendChild(lbl);
         tile.onclick = () => { playClickSound(); onSelect(globalIdx, false); };
         page.appendChild(tile);
       });
@@ -328,16 +433,7 @@
       dot.onclick = () => { playClickSound(); onSelect(p * 4, true); };
       dotsEl.appendChild(dot);
     }
-    let startX = 0;
-    trackEl.ontouchstart = (e) => { startX = e.touches[0].clientX; };
-    trackEl.ontouchend = (e) => {
-      const diff = startX - e.changedTouches[0].clientX;
-      const cur = Math.floor(getSelectedIdx() / 4);
-      if (diff > 30 && cur < pageCount - 1) onSelect((cur + 1) * 4, true);
-      if (diff < -30 && cur > 0) onSelect((cur - 1) * 4, true);
-    };
   }
-
   function updateGridSelection(trackEl, dotsEl, selectedIdx) {
     const page = Math.floor(selectedIdx / 4);
     trackEl.style.transform = 'translateX(-' + (page * 100) + '%)';
@@ -350,15 +446,18 @@
     if (currentView === 'menu') {
       menuIdx = (menuIdx + dir + homeApps.length) % homeApps.length;
       updateGridSelection(document.getElementById('menuTrack'), document.getElementById('menuDots'), menuIdx);
-    } else if (currentView === 'songs' && tracks.length) {
+    } else if ((currentView === 'songs' || currentView === 'cf') && tracks.length) {
       songGridIdx = (songGridIdx + dir + tracks.length) % tracks.length;
       updateGridSelection(document.getElementById('songsTrack'), document.getElementById('songsDots'), songGridIdx);
+      renderCoverFlow();
     } else if (currentView === 'vol') {
       changeVol(dir * 0.05);
     } else if (currentView === 'settings') {
       setRowIdx = (setRowIdx + 1) % 2;
       document.getElementById('setRow0').classList.toggle('active', setRowIdx === 0);
       document.getElementById('setRow1').classList.toggle('active', setRowIdx === 1);
+    } else if (currentView === 'game' && gameMode === 'brick') {
+      paddleX = Math.max(0, Math.min(210, paddleX + dir * 24));
     } else if (currentView === 'np' && audio.duration) {
       audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + dir * 5));
     }
@@ -366,48 +465,29 @@
 
   (function setupWheelRotation() {
     let dragging = false, lastAngle = null, accum = 0;
-    const STEP_DEG = 26;
-    function getAngle(clientX, clientY) {
-      const r = wheelEl.getBoundingClientRect();
-      return Math.atan2(clientY - (r.top + r.height / 2), clientX - (r.left + r.width / 2)) * (180 / Math.PI);
-    }
-    function startDrag(x, y, target) {
-      if (target.classList.contains('center-btn')) return;
-      dragging = true; didWheelScroll = false; lastAngle = getAngle(x, y); accum = 0;
-    }
+    const STEP_DEG = 24;
+    function getAngle(x, y) { const r = wheelEl.getBoundingClientRect(); return Math.atan2(y - (r.top + r.height / 2), x - (r.left + r.width / 2)) * (180 / Math.PI); }
+    function startDrag(x, y, t) { if (!t.classList.contains('center-btn')) { dragging = true; didWheelScroll = false; lastAngle = getAngle(x, y); accum = 0; } }
     function moveDrag(x, y) {
       if (!dragging) return;
-      const ang = getAngle(x, y);
-      let delta = ang - lastAngle;
-      if (delta > 180) delta -= 360;
-      if (delta < -180) delta += 360;
-      lastAngle = ang; accum += delta;
-      if (Math.abs(accum) >= STEP_DEG) {
-        didWheelScroll = true;
-        const steps = Math.trunc(accum / STEP_DEG);
-        accum -= steps * STEP_DEG;
-        scrollStep(steps > 0 ? 1 : -1);
-      }
+      const ang = getAngle(x, y); let d = ang - lastAngle;
+      if (d > 180) d -= 360; if (d < -180) d += 360;
+      lastAngle = ang; accum += d;
+      if (Math.abs(accum) >= STEP_DEG) { didWheelScroll = true; const s = Math.trunc(accum / STEP_DEG); accum -= s * STEP_DEG; scrollStep(s > 0 ? 1 : -1); }
     }
-    function endDrag() { dragging = false; lastAngle = null; }
     wheelEl.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY, e.target));
     window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
-    window.addEventListener('mouseup', endDrag);
+    window.addEventListener('mouseup', () => { dragging = false; });
     wheelEl.addEventListener('touchstart', (e) => startDrag(e.touches[0].clientX, e.touches[0].clientY, e.target), { passive: true });
     window.addEventListener('touchmove', (e) => { if (dragging) moveDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-    window.addEventListener('touchend', endDrag);
+    window.addEventListener('touchend', () => { dragging = false; });
   })();
 
   async function init() {
-    try {
-      const saved = JSON.parse(localStorage.getItem('ipodTheme'));
-      if (saved) { shellIdx = saved.shellIdx || 0; wallIdx = saved.wallIdx || 0; }
-    } catch (e) {}
-    applyTheme();
-    setupVisualizer();
+    try { const s = JSON.parse(localStorage.getItem('ipodTheme')); if (s) { shellIdx = s.shellIdx || 0; wallIdx = s.wallIdx || 0; } } catch (e) {}
+    applyTheme(); setupVisualizer();
     buildGrid(homeApps, document.getElementById('menuTrack'), document.getElementById('menuDots'), () => menuIdx, (idx, pageOnly) => {
-      menuIdx = idx;
-      updateGridSelection(document.getElementById('menuTrack'), document.getElementById('menuDots'), menuIdx);
+      menuIdx = idx; updateGridSelection(document.getElementById('menuTrack'), document.getElementById('menuDots'), menuIdx);
       if (!pageOnly) homeApps[menuIdx].action();
     });
     const res = await fetch('tracks.json?v=' + Date.now());
@@ -415,80 +495,55 @@
     tracks = rawTracks.map(item => typeof item === 'string' ? { name: cleanTitle(item), file: item } : item);
     const songItems = tracks.map((t, i) => ({ label: t.name, icon: tileIcons[i % tileIcons.length], color: tileColors[i % tileColors.length] }));
     buildGrid(songItems, document.getElementById('songsTrack'), document.getElementById('songsDots'), () => songGridIdx, (idx, pageOnly) => {
-      songGridIdx = idx;
-      updateGridSelection(document.getElementById('songsTrack'), document.getElementById('songsDots'), songGridIdx);
+      songGridIdx = idx; updateGridSelection(document.getElementById('songsTrack'), document.getElementById('songsDots'), songGridIdx);
       if (!pageOnly) playTrack(songGridIdx);
     });
-    if (tracks.length) loadTrack(0, false);
-    if (navigator.getBattery) {
-      navigator.getBattery().then(b => {
-        const setBat = () => { const p = Math.round(b.level * 100); document.getElementById('batPct').textContent = p + '%'; document.getElementById('batFill').style.width = p + '%'; };
-        setBat(); b.addEventListener('levelchange', setBat);
-      });
-    }
+    if (tracks.length) { loadTrack(0, false); renderCoverFlow(); }
+    if (navigator.getBattery) navigator.getBattery().then(b => { const f = () => { const p = Math.round(b.level * 100); document.getElementById('batPct').textContent = p + '%'; document.getElementById('batFill').style.width = p + '%'; }; f(); b.addEventListener('levelchange', f); });
   }
 
   function loadTrack(i, autoPlay) {
-    songIdx = (i + tracks.length) % tracks.length;
-    songGridIdx = songIdx;
-    audio.src = encodeURI(tracks[songIdx].file);
-    document.getElementById('songTitle').textContent = tracks[songIdx].name;
-    document.getElementById('vizSongTitle').textContent = tracks[songIdx].name;
+    songIdx = (i + tracks.length) % tracks.length; songGridIdx = songIdx;
+    const t = tracks[songIdx];
+    audio.src = encodeURI(t.file);
+    document.getElementById('songTitle').textContent = t.name;
+    document.getElementById('vizSongTitle').textContent = t.name;
     document.getElementById('trackNum').textContent = (songIdx + 1) + ' of ' + tracks.length;
+    if (t.cover) cdDisc.style.backgroundImage = 'url("' + encodeURI(t.cover) + '")';
     updateGridSelection(document.getElementById('songsTrack'), document.getElementById('songsDots'), songGridIdx);
+    renderCoverFlow();
     if (autoPlay) { connectAudioAnalyser(); audio.play(); showView('np'); }
   }
-
   function playTrack(i) { loadTrack(i, true); }
   function showView(v) {
     currentView = v;
-    menuView.style.display = v === 'menu' ? 'flex' : 'none';
-    songsView.style.display = v === 'songs' ? 'flex' : 'none';
-    npView.style.display = v === 'np' ? 'flex' : 'none';
-    volView.style.display = v === 'vol' ? 'flex' : 'none';
-    clockView.style.display = v === 'clock' ? 'flex' : 'none';
-    vizView.style.display = v === 'viz' ? 'flex' : 'none';
-    settingsView.style.display = v === 'settings' ? 'flex' : 'none';
-    const titles = { menu: 'iPod', songs: 'All Songs', np: 'Now Playing', vol: 'Volume', clock: 'Clock', viz: 'Visualizer', settings: 'Settings' };
+    Object.keys(views).forEach(k => { views[k].style.display = k === v ? 'flex' : 'none'; });
+    if (v === 'cf') renderCoverFlow();
+    const titles = { menu: 'iPod', songs: 'All Songs', cf: 'Cover Flow', np: 'Now Playing', vol: 'Volume', clock: 'Clock', viz: 'Visualizer', settings: 'Settings', game: gameMode === 'flappy' ? 'Flappy iPod' : 'Brick' };
     document.getElementById('headerTitle').textContent = titles[v] || 'iPod';
   }
-  function goBack() {
-    if (didWheelScroll) return;
-    playClickSound();
-    if (currentView === 'np') showView('songs');
-    else if (currentView !== 'menu') showView('menu');
-  }
-  function nextBtn() {
-    if (didWheelScroll) return;
-    if ((currentView === 'np' || currentView === 'viz') && tracks.length) { playClickSound(); playTrack(songIdx + 1); }
-    else scrollStep(1);
-  }
-  function prevBtn() {
-    if (didWheelScroll) return;
-    if ((currentView === 'np' || currentView === 'viz') && tracks.length) { playClickSound(); playTrack(songIdx - 1); }
-    else scrollStep(-1);
-  }
+  function goBack() { if (didWheelScroll) return; playClickSound(); if (currentView === 'np') showView('songs'); else if (currentView !== 'menu') showView('menu'); }
+  function nextBtn() { if (didWheelScroll) return; if ((currentView === 'np' || currentView === 'viz') && tracks.length) { playClickSound(); playTrack(songIdx + 1); } else scrollStep(1); }
+  function prevBtn() { if (didWheelScroll) return; if ((currentView === 'np' || currentView === 'viz') && tracks.length) { playClickSound(); playTrack(songIdx - 1); } else scrollStep(-1); }
   function selectItem() {
     playClickSound();
     if (currentView === 'menu') homeApps[menuIdx].action();
-    else if (currentView === 'songs' && tracks.length) playTrack(songGridIdx);
+    else if ((currentView === 'songs' || currentView === 'cf') && tracks.length) playTrack(songGridIdx);
     else if (currentView === 'np' || currentView === 'viz') togglePlay();
     else if (currentView === 'settings') cycleSetting(setRowIdx);
+    else if (currentView === 'game' && gameMode === 'flappy') flapBird();
     else goBack();
   }
   function togglePlay() { if (didWheelScroll) return; playClickSound(); if (tracks.length) { connectAudioAnalyser(); audio.paused ? audio.play() : audio.pause(); } }
   function setVol(val) {
     audio.volume = Math.max(0, Math.min(1, Math.round(val * 20) / 20));
     const pct = Math.round(audio.volume * 100);
-    document.getElementById('volText').textContent = 'Volume: ' + pct + '%';
+    document.getElementById('volText').textContent = 'Vol: ' + pct + '%';
     document.getElementById('volBig').textContent = pct + '%';
     document.getElementById('volFill').style.width = pct + '%';
   }
-  function changeVol(delta) { setVol(audio.volume + delta); }
-  document.getElementById('volBar').onclick = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    setVol((e.clientX - rect.left) / rect.width);
-  };
+  function changeVol(d) { setVol(audio.volume + d); }
+  document.getElementById('volBar').onclick = (e) => { const r = e.currentTarget.getBoundingClientRect(); setVol((e.clientX - r.left) / r.width); };
   audio.addEventListener('play', () => { cdDisc.classList.add('spinning'); document.getElementById('playIcon').textContent = '▶'; });
   audio.addEventListener('pause', () => { cdDisc.classList.remove('spinning'); document.getElementById('playIcon').textContent = '❚❚'; });
   audio.addEventListener('ended', () => playTrack(songIdx + 1));
@@ -497,11 +552,7 @@
     document.getElementById('duration').textContent = fmt(audio.duration);
     document.getElementById('progressFill').style.width = (audio.duration ? (audio.currentTime / audio.duration) * 100 : 0) + '%';
   });
-  document.getElementById('progressBar').onclick = (e) => {
-    if (!audio.duration) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    audio.currentTime = ((e.clientX - rect.left) / rect.width) * audio.duration;
-  };
+  document.getElementById('progressBar').onclick = (e) => { if (!audio.duration) return; const r = e.currentTarget.getBoundingClientRect(); audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration; };
   init();
 </script>
 </body>
