@@ -6,7 +6,7 @@
 <title>Christmas iPod Radio</title>
 <style>
   body { background: #1a1a1d url("bg.webp") no-repeat center center fixed; background-size: cover; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; user-select: none; }
-  .ipod { transform: scale(1.25); width: 310px; height: 510px; background: linear-gradient(145deg, #f2f3f5, #d4d6da); border-radius: 34px; box-shadow: 0 20px 50px rgba(0,0,0,0.6), inset 0 2px 4px #fff, inset 0 -4px 8px rgba(0,0,0,0.2); padding: 24px 20px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; }
+  .ipod { transform: scale(1.25); width: 310px; height: 510px; background: linear-gradient(145deg, #f2f3f5, #d4d6da); border-radius: 34px; box-shadow: 0 20px 50px rgba(0,0,0,0.6), inset 0 2px 4px rgba(255,255,255,0.7), inset 0 -4px 8px rgba(0,0,0,0.25); padding: 24px 20px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; transition: background 0.3s; }
   .screen { width: 264px; height: 200px; background: #111; border: 3px solid #222; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; box-shadow: inset 0 2px 6px rgba(0,0,0,0.4); position: relative; }
   .topbar { background: linear-gradient(to bottom, #f7f7f7, #dcdcdc); border-bottom: 1px solid #999; height: 22px; padding: 0 8px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: bold; color: #222; flex-shrink: 0; z-index: 2; }
   .battery { width: 20px; height: 10px; border: 1px solid #444; padding: 1px; display: flex; }
@@ -62,7 +62,13 @@
   .viz-title { font-size: 11px; font-weight: bold; color: #7fdbff; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .viz-bars { flex: 1; display: flex; align-items: flex-end; justify-content: space-between; gap: 4px; padding-top: 10px; }
   .viz-bar { flex: 1; height: 8%; border-radius: 3px 3px 0 0; background: linear-gradient(to top, #00c6ff, #0072ff, #ff5e62); transition: height 0.06s ease-out; box-shadow: 0 0 6px rgba(0,198,255,0.5); }
-  .wheel { margin-top: 34px; width: 205px; height: 205px; background: #fff; border-radius: 50%; box-shadow: 0 3px 10px rgba(0,0,0,0.18), inset 0 1px 3px rgba(0,0,0,0.1); position: relative; display: flex; justify-content: center; align-items: center; touch-action: none; cursor: grab; }
+  .settings-view { width: 100%; background: #f4f5f7; display: none; flex-direction: column; justify-content: center; gap: 10px; padding: 10px 12px; box-sizing: border-box; }
+  .set-row { background: #fff; border: 1px solid #d0d3d8; border-radius: 8px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 11px; font-weight: 700; color: #222; }
+  .set-row.active { background: linear-gradient(to bottom, #4b91f7, #1c64d1); color: #fff; border-color: #1c64d1; }
+  .set-val { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  .swatch { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.3); }
+  .set-hint { font-size: 10px; color: #666; text-align: center; }
+  .wheel { margin-top: 34px; width: 205px; height: 205px; background: #fff; border-radius: 50%; box-shadow: 0 3px 10px rgba(0,0,0,0.22), inset 0 1px 3px rgba(0,0,0,0.12); position: relative; display: flex; justify-content: center; align-items: center; touch-action: none; cursor: grab; transition: background 0.3s; }
   .wheel:active { cursor: grabbing; }
   .wheel-btn { position: absolute; background: none; border: none; color: #888; font-weight: bold; font-size: 13px; cursor: pointer; padding: 12px; z-index: 2; }
   .wheel-btn:active { color: #222; }
@@ -72,7 +78,7 @@
 </style>
 </head>
 <body>
-<div class="ipod">
+<div class="ipod" id="ipodBody">
   <div class="screen">
     <div class="topbar">
       <span id="headerTitle">iPod</span>
@@ -125,6 +131,17 @@
         <div class="viz-title" id="vizSongTitle">Play a song to bounce!</div>
         <div class="viz-bars" id="vizBars"></div>
       </div>
+      <div class="settings-view" id="settingsView">
+        <div class="set-row active" id="setRow0" onclick="cycleSetting(0)">
+          <span>Shell Color</span>
+          <span class="set-val"><span class="swatch" id="shellSwatch"></span><span id="shellName">Classic Silver</span></span>
+        </div>
+        <div class="set-row" id="setRow1" onclick="cycleSetting(1)">
+          <span>Wallpaper</span>
+          <span class="set-val"><span class="swatch" id="wallSwatch"></span><span id="wallName">Ocean</span></span>
+        </div>
+        <div class="set-hint">Tap row or press Center to change</div>
+      </div>
     </div>
   </div>
   <div class="wheel" id="clickWheel">
@@ -145,9 +162,27 @@
   const volView = document.getElementById('volumeView');
   const clockView = document.getElementById('clockView');
   const vizView = document.getElementById('vizView');
+  const settingsView = document.getElementById('settingsView');
   const wheelEl = document.getElementById('clickWheel');
   let currentView = 'menu', menuIdx = 0, songGridIdx = 0, songIdx = 0, tracks = [];
   let clickCtx = null, didWheelScroll = false, analyser = null, freqData = null, vizBarEls = [];
+  let setRowIdx = 0, shellIdx = 0, wallIdx = 0;
+
+  const shells = [
+    { name: 'Classic Silver', bg: 'linear-gradient(145deg, #f2f3f5, #d4d6da)', wheel: '#ffffff', btn: '#888888', swatch: '#dfe1e5' },
+    { name: 'Jet Black', bg: 'linear-gradient(145deg, #3a3a3d, #18181a)', wheel: '#242426', btn: '#bbbbbb', swatch: '#222224' },
+    { name: 'Product RED', bg: 'linear-gradient(145deg, #e52d27, #9b111e)', wheel: '#ffffff', btn: '#888888', swatch: '#d32322' },
+    { name: 'Gold', bg: 'linear-gradient(145deg, #f3d08a, #c79c46)', wheel: '#fffdf7', btn: '#7a6230', swatch: '#dfb868' },
+    { name: 'Midnight Blue', bg: 'linear-gradient(145deg, #2b5876, #16222a)', wheel: '#f4f7fa', btn: '#5c768d', swatch: '#23445b' }
+  ];
+
+  const wallpapers = [
+    { name: 'Ocean', bg: 'radial-gradient(circle at top, #2c5364, #203a43, #0f2027)', swatch: '#2c5364' },
+    { name: 'Christmas Pine', bg: 'radial-gradient(circle at top, #1d976c, #134e5e, #09241b)', swatch: '#1d976c' },
+    { name: 'Sunset', bg: 'radial-gradient(circle at top, #ff512f, #dd2476, #2c0b1e)', swatch: '#dd2476' },
+    { name: 'Midnight', bg: 'radial-gradient(circle at top, #41295a, #2f0743, #0c0214)', swatch: '#41295a' },
+    { name: 'Candy Cane', bg: 'repeating-linear-gradient(135deg, #b31217 0 14px, #7a090c 14px 28px)', swatch: '#b31217' }
+  ];
 
   const homeApps = [
     { label: 'All Songs', icon: '🎵', color: 'bg-blue', action: () => showView('songs') },
@@ -155,10 +190,36 @@
     { label: 'Visualizer', icon: '📊', color: 'bg-purple', action: () => showView('viz') },
     { label: 'Volume', icon: '🔊', color: 'bg-green', action: () => showView('vol') },
     { label: 'Shuffle Radio', icon: '🔀', color: 'bg-orange', action: () => { if (tracks.length) playTrack(Math.floor(Math.random() * tracks.length)); } },
-    { label: 'Clock', icon: '🕒', color: 'bg-dark', action: () => showView('clock') }
+    { label: 'Clock', icon: '🕒', color: 'bg-dark', action: () => showView('clock') },
+    { label: 'Settings', icon: '⚙️', color: 'bg-silver', action: () => showView('settings') }
   ];
   const tileColors = ['bg-red', 'bg-blue', 'bg-green', 'bg-purple', 'bg-orange', 'bg-gold'];
   const tileIcons = ['🎶', '🎄', '🎵', '❄️', '🎅', '⭐'];
+
+  function applyTheme() {
+    const s = shells[shellIdx];
+    const w = wallpapers[wallIdx];
+    document.getElementById('ipodBody').style.background = s.bg;
+    wheelEl.style.background = s.wheel;
+    wheelEl.querySelectorAll('.wheel-btn').forEach(b => { b.style.color = s.btn; });
+    menuView.style.background = w.bg;
+    songsView.style.background = w.bg;
+    document.getElementById('shellName').textContent = s.name;
+    document.getElementById('shellSwatch').style.background = s.swatch;
+    document.getElementById('wallName').textContent = w.name;
+    document.getElementById('wallSwatch').style.background = w.swatch;
+    try { localStorage.setItem('ipodTheme', JSON.stringify({ shellIdx, wallIdx })); } catch (e) {}
+  }
+
+  function cycleSetting(row) {
+    setRowIdx = row;
+    document.getElementById('setRow0').classList.toggle('active', setRowIdx === 0);
+    document.getElementById('setRow1').classList.toggle('active', setRowIdx === 1);
+    playClickSound();
+    if (row === 0) shellIdx = (shellIdx + 1) % shells.length;
+    else wallIdx = (wallIdx + 1) % wallpapers.length;
+    applyTheme();
+  }
 
   function setupVisualizer() {
     const container = document.getElementById('vizBars');
@@ -171,16 +232,12 @@
     function animateViz() {
       requestAnimationFrame(animateViz);
       if (currentView !== 'viz') return;
-      if (audio.paused) {
-        vizBarEls.forEach(b => { b.style.height = '8%'; });
-        return;
-      }
+      if (audio.paused) { vizBarEls.forEach(b => { b.style.height = '8%'; }); return; }
       if (analyser && freqData) {
         analyser.getByteFrequencyData(freqData);
         for (let i = 0; i < 16; i++) {
           const val = freqData[i * 2] || 0;
-          bHeight = Math.max(10, Math.round((val / 255) * 100));
-          vizBarEls[i].style.height = bHeight + '%';
+          vizBarEls[i].style.height = Math.max(10, Math.round((val / 255) * 100)) + '%';
         }
       } else {
         const t = performance.now() / 180;
@@ -298,6 +355,10 @@
       updateGridSelection(document.getElementById('songsTrack'), document.getElementById('songsDots'), songGridIdx);
     } else if (currentView === 'vol') {
       changeVol(dir * 0.05);
+    } else if (currentView === 'settings') {
+      setRowIdx = (setRowIdx + 1) % 2;
+      document.getElementById('setRow0').classList.toggle('active', setRowIdx === 0);
+      document.getElementById('setRow1').classList.toggle('active', setRowIdx === 1);
     } else if (currentView === 'np' && audio.duration) {
       audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + dir * 5));
     }
@@ -338,6 +399,11 @@
   })();
 
   async function init() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('ipodTheme'));
+      if (saved) { shellIdx = saved.shellIdx || 0; wallIdx = saved.wallIdx || 0; }
+    } catch (e) {}
+    applyTheme();
     setupVisualizer();
     buildGrid(homeApps, document.getElementById('menuTrack'), document.getElementById('menuDots'), () => menuIdx, (idx, pageOnly) => {
       menuIdx = idx;
@@ -382,7 +448,8 @@
     volView.style.display = v === 'vol' ? 'flex' : 'none';
     clockView.style.display = v === 'clock' ? 'flex' : 'none';
     vizView.style.display = v === 'viz' ? 'flex' : 'none';
-    const titles = { menu: 'iPod', songs: 'All Songs', np: 'Now Playing', vol: 'Volume', clock: 'Clock', viz: 'Visualizer' };
+    settingsView.style.display = v === 'settings' ? 'flex' : 'none';
+    const titles = { menu: 'iPod', songs: 'All Songs', np: 'Now Playing', vol: 'Volume', clock: 'Clock', viz: 'Visualizer', settings: 'Settings' };
     document.getElementById('headerTitle').textContent = titles[v] || 'iPod';
   }
   function goBack() {
@@ -406,6 +473,7 @@
     if (currentView === 'menu') homeApps[menuIdx].action();
     else if (currentView === 'songs' && tracks.length) playTrack(songGridIdx);
     else if (currentView === 'np' || currentView === 'viz') togglePlay();
+    else if (currentView === 'settings') cycleSetting(setRowIdx);
     else goBack();
   }
   function togglePlay() { if (didWheelScroll) return; playClickSound(); if (tracks.length) { connectAudioAnalyser(); audio.paused ? audio.play() : audio.pause(); } }
