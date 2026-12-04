@@ -182,9 +182,8 @@
     { name: 'Candy Cane', bg: 'repeating-linear-gradient(135deg, #b31217 0 14px, #7a090c 14px 28px)', swatch: '#b31217' }
   ];
   const homeApps = [
-    { label: 'All Songs', icon: '🎵', color: 'bg-blue', action: () => showView('songs') },
-    { label: 'Cover Flow', icon: '🗂️', color: 'bg-purple', action: () => showView('cf') },
-    { label: 'Now Playing', icon: '💿', color: 'bg-silver', action: () => showView('np') },
+    { label: 'All Songs', icon: '🎵', color: 'bg-blue', action: () => showView('cf') },
+     { label: 'Now Playing', icon: '💿', color: 'bg-silver', action: () => showView('np') },
     { label: 'Visualizer', icon: '📊', color: 'bg-green', action: () => showView('viz') },
     { label: 'Flappy iPod', icon: '🐦', color: 'bg-gold', action: () => startGame('flappy') },
     { label: 'Brick Game', icon: '🧱', color: 'bg-red', action: () => startGame('brick') },
@@ -519,10 +518,10 @@
     currentView = v;
     Object.keys(views).forEach(k => { views[k].style.display = k === v ? 'flex' : 'none'; });
     if (v === 'cf') renderCoverFlow();
-    const titles = { menu: 'iPod', songs: 'All Songs', cf: 'Cover Flow', np: 'Now Playing', vol: 'Volume', clock: 'Clock', viz: 'Visualizer', settings: 'Settings', game: gameMode === 'flappy' ? 'Flappy iPod' : 'Brick' };
+      const titles = { menu: 'iPod', songs: 'All Songs', cf: 'All Songs', np: 'Now Playing', vol: 'Volume', clock: 'Clock', viz: 'Visualizer', settings: 'Settings', game: gameMode === 'flappy' ? 'Flappy iPod' : 'Brick' };
     document.getElementById('headerTitle').textContent = titles[v] || 'iPod';
   }
-  function goBack() { if (didWheelScroll) return; playClickSound(); if (currentView === 'np') showView('songs'); else if (currentView !== 'menu') showView('menu'); }
+  function goBack() { if (didWheelScroll) return; playClickSound(); if (currentView === 'np') showView('cf'); else if (currentView !== 'menu') showView('menu'); }
   function nextBtn() { if (didWheelScroll) return; if ((currentView === 'np' || currentView === 'viz') && tracks.length) { playClickSound(); playTrack(songIdx + 1); } else scrollStep(1); }
   function prevBtn() { if (didWheelScroll) return; if ((currentView === 'np' || currentView === 'viz') && tracks.length) { playClickSound(); playTrack(songIdx - 1); } else scrollStep(-1); }
   function selectItem() {
