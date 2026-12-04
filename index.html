@@ -80,6 +80,13 @@
   .lock-song { font-size: 10px; color: #93c5fd; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .slide-track { width: 100%; height: 28px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); border-radius: 14px; position: relative; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #cbd5e1; font-weight: 600; overflow: hidden; }
   .slide-knob { position: absolute; left: 2px; width: 34px; height: 22px; border-radius: 11px; background: linear-gradient(to bottom, #fff, #cbd5e1); color: #111; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; cursor: grab; box-shadow: 0 2px 5px rgba(0,0,0,0.5); }
+    .ipod.clear-tech { background: linear-gradient(145deg, rgba(35,40,48,0.82), rgba(15,18,24,0.92)) !important; backdrop-filter: blur(6px); border: 1.5px solid rgba(255,255,255,0.28); }
+  .ipod.clear-tech::before { content: "CPU-X9 • 64GB • DAC"; position: absolute; bottom: 14px; font-size: 8px; letter-spacing: 2px; color: rgba(250,204,21,0.55); font-family: monospace; pointer-events: none; }
+  .ipod.clear-tech .wheel { background: rgba(255,255,255,0.14) !important; border: 1.5px solid rgba(255,255,255,0.3); }
+  .ipod.clear-tech .center-btn { background: radial-gradient(circle, rgba(250,204,21,0.35), rgba(30,41,59,0.85)); border-color: rgba(250,204,21,0.6); }
+  .wheel.led-pulse { box-shadow: 0 0 22px var(--led-col, #38bdf8), 0 0 8px var(--led-col, #38bdf8), inset 0 1px 3px rgba(0,0,0,0.15) !important; }
+  .cd-disc.spinning { animation-play-state: running; box-shadow: 0 0 18px var(--led-col, #38bdf8), 0 4px 10px rgba(0,0,0,0.35), inset 0 0 0 2px rgba(255,255,255,0.7); }
+
   .wheel { margin-top: 34px; width: 205px; height: 205px; background: #fff; border-radius: 50%; box-shadow: 0 3px 10px rgba(0,0,0,0.22), inset 0 1px 3px rgba(0,0,0,0.12); position: relative; display: flex; justify-content: center; align-items: center; touch-action: none; cursor: grab; transition: background 0.3s; }
   .wheel-btn { position: absolute; background: none; border: none; color: #888; font-weight: bold; font-size: 13px; cursor: pointer; padding: 12px; z-index: 2; }
   .btn-menu { top: 8px; } .btn-prev { left: 8px; font-size: 15px; } .btn-next { right: 8px; font-size: 15px; } .btn-play { bottom: 8px; font-size: 15px; }
@@ -172,7 +179,8 @@
     { name: 'Jet Black', bg: 'linear-gradient(145deg, #3a3a3d, #18181a)', wheel: '#242426', btn: '#bbbbbb', swatch: '#222224' },
     { name: 'Product RED', bg: 'linear-gradient(145deg, #e52d27, #9b111e)', wheel: '#ffffff', btn: '#888888', swatch: '#d32322' },
     { name: 'Gold', bg: 'linear-gradient(145deg, #f3d08a, #c79c46)', wheel: '#fffdf7', btn: '#7a6230', swatch: '#dfb868' },
-    { name: 'Midnight Blue', bg: 'linear-gradient(145deg, #2b5876, #16222a)', wheel: '#f4f7fa', btn: '#5c768d', swatch: '#23445b' }
+    { name: 'Midnight Blue', bg: 'linear-gradient(145deg, #2b5876, #16222a)', wheel: '#f4f7fa', btn: '#5c768d', swatch: '#23445b' },
+        { name: 'Clear Tech', bg: 'rgba(25,30,38,0.88)', wheel: 'rgba(255,255,255,0.14)', btn: '#facc15', swatch: '#38bdf8', clear: true }
   ];
   const wallpapers = [
     { name: 'Ocean', bg: 'radial-gradient(circle at top, #2c5364, #203a43, #0f2027)', swatch: '#2c5364' },
@@ -196,7 +204,10 @@
   const tileIcons = ['🎶', '🎄', '🎵', '❄️', '🎅', '⭐'];
 
   function playClickSound() {
-    try {
+    try {      const cols = ['#38bdf8', '#f43f5e', '#a855f7', '#22c55e', '#facc15'];
+      wheelEl.style.setProperty('--led-col', cols[Math.floor(Math.random() * cols.length)]);
+      wheelEl.classList.add('led-pulse');
+      clearTimeout(wheelEl._ledT); wheelEl._ledT = setTimeout(() => wheelEl.classList.remove('led-pulse'), 220);
       if (!clickCtx) clickCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (clickCtx.state === 'suspended') clickCtx.resume();
       const osc = clickCtx.createOscillator(), gain = clickCtx.createGain();
@@ -213,7 +224,7 @@
   function cleanTitle(f) { return f.replace(/\.[^/.]+$/, '').replace(/\s*[\(\[].*?[\)\]]/g, '').trim(); }
   function applyTheme() {
     const s = shells[shellIdx], w = wallpapers[wallIdx];
-    document.getElementById('ipodBody').style.background = s.bg;
+    document.getElementById('ipodBody').style.background = s.bg;    document.getElementById('ipodBody').classList.toggle('clear-tech', !!s.clear);
     wheelEl.style.background = s.wheel;
     wheelEl.querySelectorAll('.wheel-btn').forEach(b => { b.style.color = s.btn; });
     views.menu.style.background = w.bg;
