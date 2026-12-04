@@ -105,6 +105,29 @@
         <div class="vol-big" id="volBig">100%</div>
         <div class="vol-slider-row">
           <span>🔉</span>
+          <div class="vol-bar" id="volBar"><div class="vol-fill" id="volFill"></div></div>
+          <span>🔊</span>
+        </div>
+        <div class="vol-hint">Spin wheel or press ⏮ / ⏭</div>
+      </div>
+      <div class="clock-view" id="clockView">
+        <div class="flip-row">
+          <div class="flip-card"><span class="flip-ampm" id="clockAmPm">AM</span><span id="clockHr">12</span></div>
+          <div class="flip-card"><span id="clockMin">00</span><span class="flip-sec" id="clockSec">00</span></div>
+        </div>
+        <div class="clock-date" id="clockDate">Thursday, Dec 3</div>
+      </div>
+    </div>
+  </div>
+  <div class="wheel" id="clickWheel">
+    <button class="wheel-btn btn-menu" onclick="goBack()">MENU</button>
+    <button class="wheel-btn btn-prev" onclick="prevBtn()">⏮</button>
+    <button class="wheel-btn btn-next" onclick="nextBtn()">⏭</button>
+    <button class="wheel-btn btn-play" onclick="togglePlay()">▶❚❚</button>
+    <button class="center-btn" onclick="selectItem()"></button>
+  </div>
+</div>
+<audio id="radioAudio"></audio>
 <script>
   const audio = document.getElementById('radioAudio');
   const cdDisc = document.getElementById('cdDisc');
@@ -161,6 +184,7 @@
   }
   setInterval(updateFlipClock, 1000);
   updateFlipClock();
+
   function buildGrid(items, trackEl, dotsEl, getSelectedIdx, onSelect) {
     trackEl.textContent = '';
     dotsEl.textContent = '';
@@ -254,6 +278,7 @@
     window.addEventListener('touchmove', (e) => { if (dragging) moveDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
     window.addEventListener('touchend', endDrag);
   })();
+
   async function init() {
     buildGrid(homeApps, document.getElementById('menuTrack'), document.getElementById('menuDots'), () => menuIdx, (idx, pageOnly) => {
       menuIdx = idx;
