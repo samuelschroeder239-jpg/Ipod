@@ -142,6 +142,7 @@
       <div class="settings-view" id="settingsView">
         <div class="set-row active" id="setRow0" onclick="cycleSetting(0)"><span>Shell Color</span><span><span class="swatch" id="shellSwatch"></span><span id="shellName">Silver</span></span></div>
         <div class="set-row" id="setRow1" onclick="cycleSetting(1)"><span>Wallpaper</span><span><span class="swatch" id="wallSwatch"></span><span id="wallName">Ocean</span></span></div>
+             <div class="set-row" id="setRow2" onclick="cycleSetting(2)"><span>Radio DJ Voice</span><span id="djVoiceState">OFF</span></div>
       </div>
       <div class="game-view" id="gameView"><canvas id="gameCanvas" width="264" height="178"></canvas></div>
     </div>
@@ -155,7 +156,8 @@
   </div>
 </div>
 <audio id="radioAudio"></audio>
-<script>
+<input type="file" id="mp3Picker" accept="audio/*" multiple style="display:none;">
+  <script>
   const audio = document.getElementById('radioAudio');
   const cdDisc = document.getElementById('cdDisc');
   const wheelEl = document.getElementById('clickWheel');
@@ -198,7 +200,8 @@
     { label: 'Volume', icon: '🔊', color: 'bg-blue', action: () => showView('vol') },
     { label: 'Clock', icon: '🕒', color: 'bg-dark', action: () => showView('clock') },
     { label: 'Lock Screen', icon: '🔒', color: 'bg-silver', action: () => lockDevice() },
-    { label: 'Settings', icon: '⚙️', color: 'bg-orange', action: () => showView('settings') }
+        { label: 'Load MP3', icon: '📂', color: 'bg-green', action: () => document.getElementById('mp3Picker').click() },
+ { label: 'Settings', icon: '⚙️', color: 'bg-orange', action: () => showView('settings') }
   ];
   const tileColors = ['bg-red', 'bg-blue', 'bg-green', 'bg-purple', 'bg-orange', 'bg-gold'];
   const tileIcons = ['🎶', '🎄', '🎵', '❄️', '🎅', '⭐'];
@@ -235,15 +238,37 @@
     document.getElementById('wallSwatch').style.background = w.swatch;
     try { localStorage.setItem('ipodTheme', JSON.stringify({ shellIdx, wallIdx })); } catch (e) {}
   }
+   let djVoiceOn = false;
+  function speakDJ(songName) {
+    if (!djVoiceOn || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance('Now playing, ' + songName + ', on Ultimate iPod Radio!');
+      u.rate = 1.05; u.pitch = 1.05;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
   function cycleSetting(row) {
     setRowIdx = row;
-    document.getElementById('setRow0').classList.toggle('active', row === 0);
-    document.getElementById('setRow1').classList.toggle('active', row === 1);
+    [0, 1, 2].forEach(i => document.getElementById('setRow' + i).classList.toggle('active', row === i));
     playClickSound();
     if (row === 0) shellIdx = (shellIdx + 1) % shells.length;
-    else wallIdx = (wallIdx + 1) % wallpapers.length;
+    else if (row === 1) wallIdx = (wallIdx + 1) % wallpapers.length;
+    else { djVoiceOn = !djVoiceOn; document.getElementById('djVoiceState').textContent = djVoiceOn ? 'ON' : 'OFF'; }
     applyTheme();
   }
+  function addLocalFiles(fileList) {
+    const added = Array.from(fileList).filter(f => f.type.startsWith('audio/') || f.name.toLowerCase().endsWith('.mp3'));
+    if (!added.length) return;
+    added.forEach(f => tracks.push({ name: cleanTitle(f.name), file: URL.createObjectURL(f), local: true }));
+    renderCoverFlow();
+    playTrack(tracks.length - added.length);
+  }
+  document.getElementById('mp3Picker').addEventListener('change', (e) => addLocalFiles(e.target.files));
+  const ipodEl = document.getElementById('ipodBody');
+  ipodEl.addEventListener('dragover', (e) => { e.preventDefault(); ipodEl.style.outline = '3px solid #38bdf8'; });
+  ipodEl.addEventListener('dragleave', () => { ipodEl.style.outline = 'none'; });
+  ipodEl.addEventListener('drop', (e) => { e.preventDefault(); ipodEl.style.outline = 'none'; addLocalFiles(e.dataTransfer.files); });
   function setRate(r) {
     audio.playbackRate = r;
     document.getElementById('spdSlow').classList.toggle('active', r < 1);
@@ -515,14 +540,14 @@
   function loadTrack(i, autoPlay) {
     songIdx = (i + tracks.length) % tracks.length; songGridIdx = songIdx;
     const t = tracks[songIdx];
-    audio.src = encodeURI(t.file);
-    document.getElementById('songTitle').textContent = t.name;
+        audio.src = t.local ? t.file : encodeURI(t.file);
+document.getElementById('songTitle').textContent = t.name;
     document.getElementById('vizSongTitle').textContent = t.name;
     document.getElementById('trackNum').textContent = (songIdx + 1) + ' of ' + tracks.length;
     if (t.cover) cdDisc.style.backgroundImage = 'url("' + encodeURI(t.cover) + '")';
     updateGridSelection(document.getElementById('songsTrack'), document.getElementById('songsDots'), songGridIdx);
     renderCoverFlow();
-    if (autoPlay) { connectAudioAnalyser(); audio.play(); showView('np'); }
+        if (autoPlay) { connectAudioAnalyser(); audio.play(); speakDJ(t.name); showView('np'); }
   }
   function playTrack(i) { loadTrack(i, true); }
   function showView(v) {
