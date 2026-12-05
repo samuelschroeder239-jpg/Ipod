@@ -230,6 +230,38 @@ let currentView = 'menu', menuIdx = 0, songGridIdx = 0, songIdx = 0, tracks = []
   ];
   const tileColors = ['bg-red', 'bg-blue', 'bg-green', 'bg-purple', 'bg-orange', 'bg-gold'];
   const tileIcons = ['🎶', '🎄', '🎵', '❄️', '🎅', '⭐'];
+  const audioB = document.getElementById('deckBAudio');
+  function openDJBooth() {
+    showView('dj');
+    if (tracks.length) {
+      document.getElementById('nameA').textContent = 'A: ' + tracks[songIdx].name;
+      const bIdx = (songIdx + 1) % tracks.length;
+      if (!audioB.src) audioB.src = tracks[bIdx].local ? tracks[bIdx].file : encodeURI(tracks[bIdx].file);
+      document.getElementById('nameB').textContent = 'B: ' + tracks[bIdx].name;
+      applyCrossfade(document.getElementById('xfade').value);
+    }
+  }
+  function toggleDeck(d) {
+    playClickSound();
+    if (d === 'A') { audio.paused ? audio.play() : audio.pause(); }
+    else { if (audioB.paused) { audioB.play(); document.getElementById('discB').classList.add('spinning'); } else { audioB.pause(); document.getElementById('discB').classList.remove('spinning'); } }
+  }
+  function applyCrossfade(v) {
+    const ratio = Number(v) / 100;
+    audio.volume = Math.max(0, Math.min(1, 1 - ratio));
+    audioB.volume = Math.max(0, Math.min(1, ratio));
+  }
+  function playSfx(type) {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      const c = clickCtx || new Ctx(); clickCtx = c;
+      const o = c.createOscillator(), g = c.createGain();
+      if (type === 'horn') { o.type = 'sawtooth'; o.frequency.setValueAtTime(440, c.currentTime); o.frequency.linearRampToValueAtTime(466, c.currentTime + 0.35); g.gain.setValueAtTime(0.25, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.45); }
+      else if (type === 'laser') { o.type = 'sine'; o.frequency.setValueAtTime(1400, c.currentTime); o.frequency.exponentialRampToValueAtTime(120, c.currentTime + 0.28); g.gain.setValueAtTime(0.25, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.3); }
+      else { o.type = 'triangle'; o.frequency.setValueAtTime(160, c.currentTime); o.frequency.exponentialRampToValueAtTime(32, c.currentTime + 0.55); g.gain.setValueAtTime(0.4, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.6); }
+      o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.62);
+    } catch (e) {}
+  }
 
   function playClickSound() {
     try {      const cols = ['#38bdf8', '#f43f5e', '#a855f7', '#22c55e', '#facc15'];
