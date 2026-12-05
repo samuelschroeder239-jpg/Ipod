@@ -154,7 +154,12 @@
         <div class="set-row" id="setRow1" onclick="cycleSetting(1)"><span>Wallpaper</span><span><span class="swatch" id="wallSwatch"></span><span id="wallName">Ocean</span></span></div>
              <div class="set-row" id="setRow2" onclick="cycleSetting(2)"><span>Radio DJ Voice</span><span id="djVoiceState">OFF</span></div>
       </div>
-            <
+            <div class="dj-view" id="djView">
+        <div class="decks-row">
+          <div class="deck-box" onclick="toggleDeck('A')"><div class="deck-disc" id="discA"></div><div class="deck-name" id="nameA">Deck A</div><button class="dj-btn" onclick="event.stopPropagation(); nextDeckSong('A')">Next Song ⏭</button></div>
+          <div class="deck-box" onclick="toggleDeck('B')"><div class="deck-disc" id="discB"></div><div class="deck-name" id="nameB">Deck B</div><button class="dj-btn" onclick="event.stopPropagation(); nextDeckSong('B')">Next Song ⏭</button></div>
+        </div>
+        <div class="xfade-wrap"><span>A</span><input type="range" min="0" max="100" value="0" class="xfade-slider" id="xfade" oninput="applyCrossfade(this.value)"><span>B</span></div>
         <div class="sfx-row">
           <button class="sfx-btn" onclick="playSfx('horn')">📯 HORN</button>
           <button class="sfx-btn" onclick="playSfx('laser')">⚡ LASER</button>
