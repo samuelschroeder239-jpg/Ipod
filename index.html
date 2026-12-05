@@ -184,7 +184,7 @@
   const audio = document.getElementById('radioAudio');
   const cdDisc = document.getElementById('cdDisc');
   const wheelEl = document.getElementById('clickWheel');
-  const views = {
+    const views = {
     menu: document.getElementById('menuView'),
     songs: document.getElementById('songsView'),
     cf: document.getElementById('cfView'),
@@ -193,9 +193,10 @@
     clock: document.getElementById('clockView'),
     viz: document.getElementById('vizView'),
     settings: document.getElementById('settingsView'),
+    dj: document.getElementById('djView'),
     game: document.getElementById('gameView')
   };
-  let currentView = 'menu', menuIdx = 0, songGridIdx = 0, songIdx = 0, tracks = [];
+let currentView = 'menu', menuIdx = 0, songGridIdx = 0, songIdx = 0, tracks = [];
   let clickCtx = null, didWheelScroll = false, analyser = null, freqData = null, vizBarEls = [];
   let setRowIdx = 0, shellIdx = 0, wallIdx = 0, gameMode = 'flappy', gameLoopId = null;
 
