@@ -86,8 +86,18 @@
   .ipod.clear-tech .center-btn { background: radial-gradient(circle, rgba(250,204,21,0.35), rgba(30,41,59,0.85)); border-color: rgba(250,204,21,0.6); }
   .wheel.led-pulse { box-shadow: 0 0 22px var(--led-col, #38bdf8), 0 0 8px var(--led-col, #38bdf8), inset 0 1px 3px rgba(0,0,0,0.15) !important; }
   .cd-disc.spinning { animation-play-state: running; box-shadow: 0 0 18px var(--led-col, #38bdf8), 0 4px 10px rgba(0,0,0,0.35), inset 0 0 0 2px rgba(255,255,255,0.7); }
-
-  .wheel { margin-top: 34px; width: 205px; height: 205px; background: #fff; border-radius: 50%; box-shadow: 0 3px 10px rgba(0,0,0,0.22), inset 0 1px 3px rgba(0,0,0,0.12); position: relative; display: flex; justify-content: center; align-items: center; touch-action: none; cursor: grab; transition: background 0.3s; }
+  .dj-view { width: 100%; background: radial-gradient(circle at top, #1e1b4b, #090d16); display: none; flex-direction: column; justify-content: space-between; padding: 8px 10px; box-sizing: border-box; color: #fff; }
+  .decks-row { display: flex; justify-content: space-between; gap: 8px; }
+  .deck-box { flex: 1; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; padding: 5px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+  .deck-disc { width: 38px; height: 38px; border-radius: 50%; background: conic-gradient(#38bdf8, #818cf8, #f43f5e, #38bdf8); border: 2px solid #fff; animation: spinCD 3s linear infinite; animation-play-state: paused; }
+  .deck-disc.spinning { animation-play-state: running; }
+  .deck-name { font-size: 9px; font-weight: bold; max-width: 96px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .xfade-wrap { display: flex; align-items: center; gap: 6px; font-size: 9px; font-weight: bold; color: #93c5fd; }
+  .xfade-slider { flex: 1; accent-color: #38bdf8; cursor: pointer; }
+  .sfx-row { display: flex; gap: 5px; }
+  .sfx-btn { flex: 1; background: linear-gradient(to bottom, #f43f5e, #be123c); border: none; border-radius: 5px; color: #fff; font-size: 9px; font-weight: bold; padding: 5px 2px; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.4); }
+  .sfx-btn:active { transform: scale(0.94); }
+.wheel { margin-top: 34px; width: 205px; height: 205px; background: #fff; border-radius: 50%; box-shadow: 0 3px 10px rgba(0,0,0,0.22), inset 0 1px 3px rgba(0,0,0,0.12); position: relative; display: flex; justify-content: center; align-items: center; touch-action: none; cursor: grab; transition: background 0.3s; }
   .wheel-btn { position: absolute; background: none; border: none; color: #888; font-weight: bold; font-size: 13px; cursor: pointer; padding: 12px; z-index: 2; }
   .btn-menu { top: 8px; } .btn-prev { left: 8px; font-size: 15px; } .btn-next { right: 8px; font-size: 15px; } .btn-play { bottom: 8px; font-size: 15px; }
   .center-btn { width: 74px; height: 74px; border-radius: 50%; background: linear-gradient(145deg, #d6d8dc, #f0f1f3); border: 1px solid #bbb; box-shadow: inset 0 2px 4px rgba(0,0,0,0.15); cursor: pointer; z-index: 3; }
@@ -144,7 +154,19 @@
         <div class="set-row" id="setRow1" onclick="cycleSetting(1)"><span>Wallpaper</span><span><span class="swatch" id="wallSwatch"></span><span id="wallName">Ocean</span></span></div>
              <div class="set-row" id="setRow2" onclick="cycleSetting(2)"><span>Radio DJ Voice</span><span id="djVoiceState">OFF</span></div>
       </div>
-      <div class="game-view" id="gameView"><canvas id="gameCanvas" width="264" height="178"></canvas></div>
+            <div class="dj-view" id="djView">
+        <div class="decks-row">
+          <div class="deck-box" onclick="toggleDeck('A')"><div class="deck-disc" id="discA"></div><div class="deck-name" id="nameA">Deck A</div></div>
+          <div class="deck-box" onclick="toggleDeck('B')"><div class="deck-disc" id="discB"></div><div class="deck-name" id="nameB">Deck B</div></div>
+        </div>
+        <div class="xfade-wrap"><span>A</span><input type="range" min="0" max="100" value="0" class="xfade-slider" id="xfade" oninput="applyCrossfade(this.value)"><span>B</span></div>
+        <div class="sfx-row">
+          <button class="sfx-btn" onclick="playSfx('horn')">📯 HORN</button>
+          <button class="sfx-btn" onclick="playSfx('laser')">⚡ LASER</button>
+          <button class="sfx-btn" onclick="playSfx('drop')">💥 DROP</button>
+        </div>
+      </div>
+<div class="game-view" id="gameView"><canvas id="gameCanvas" width="264" height="178"></canvas></div>
     </div>
   </div>
   <div class="wheel" id="clickWheel">
@@ -156,6 +178,7 @@
   </div>
 </div>
 <audio id="radioAudio"></audio>
+<audio id="deckBAudio"></audio>
 <input type="file" id="mp3Picker" accept="audio/*" multiple style="display:none;">
   <script>
   const audio = document.getElementById('radioAudio');
